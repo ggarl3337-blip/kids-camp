@@ -1,0 +1,21 @@
+# 비밀값 · 로컬 설정 (GitHub에 올리지 않기)
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.wrangler/
+node_modules/
+
+# 테스트 DB · 신청 내역
+*.sqlite
+*.sqlite3
+*.db
+*신청*.csv
+*신청*.json
+*접수명단*.csv
+캠프티켓_*.png
+
+# 시스템 파일
+.DS_Store
+Thumbs.db
+~$*

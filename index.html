@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>어린이 캠프 접수</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --line: #dfe3ec; --text: #1f2633; --muted: #667085;
+    --main: #2f6fde; --main-dark: #2357b3; --ok: #1d8a4b; --err: #c8372d; --warn-bg: #fff6e0; --warn: #8a5a00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .notice { background: #222; color: #fff; text-align: center; font-size: 14px; padding: 6px 12px; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  nav button { border: 1px solid var(--line); background: #fff; padding: 8px 16px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  nav button.on { background: var(--main); border-color: var(--main); color: #fff; }
+  main { padding: 24px 0 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .form-card { max-width: 640px; margin: 0 auto 20px; }
+  h2 { font-size: 19px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .full { grid-column: 1 / -1; }
+  label.f { display: block; font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+  .req { color: var(--err); }
+  .opt { color: var(--muted); font-weight: normal; font-size: 12px; }
+  input[type=text], input[type=tel], input[type=number], input[type=password], select, textarea {
+    width: 100%; padding: 10px; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: inherit;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .radio-row { display: flex; gap: 18px; padding: 8px 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .bad { border-color: var(--err) !important; background: #fff7f6 !important; }
+  .msg-err { color: var(--err); font-size: 13px; margin-top: 3px; }
+  .site-box { background: #eef4ff; border: 1px solid #c9daf8; color: #1e4a9a; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .return-list { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 8px; font-size: 15px; }
+  .return-list label { display: flex; gap: 8px; align-items: flex-start; }
+  .return-list input { margin-top: 5px; }
+  .ret-site { color: #b4400a; font-weight: bold; }
+  .memo-guide { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 6px; }
+  .consent { background: #f2f5fb; border-radius: 8px; padding: 12px; font-size: 14px; }
+  .btn { background: var(--main); color: #fff; border: 0; padding: 12px 22px; font-size: 16px; border-radius: 8px; cursor: pointer; }
+  .btn:hover { background: var(--main-dark); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.line { background: #fff; color: var(--main); border: 1px solid var(--main); }
+  .btn.small { padding: 7px 14px; font-size: 14px; }
+  .actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .result { border-radius: 10px; padding: 16px; margin-top: 18px; display: none; }
+  .result.ok { display: block; background: #eaf7ef; border: 1px solid #b6e2c6; }
+  .result.fail { display: block; background: #fdeceb; border: 1px solid #f3bdb8; }
+  .result strong.no { font-size: 20px; }
+  .hidden { display: none !important; }
+  .ticket-card { max-width: 900px; margin: 0 auto 20px; }
+  .ticket-img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 20px rgba(31, 38, 51, .15); background: #fff; }
+  .login { max-width: 420px; margin: 0 auto; }
+  .div-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
+  .div-tabs button { border: 0; background: none; padding: 10px 18px; font-size: 15px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; font-family: inherit; }
+  .div-tabs button.on { color: var(--main); border-bottom-color: var(--main); font-weight: bold; }
+  .div-tabs button .cnt { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: #eef1f7; font-size: 12px; color: var(--text); }
+  .div-tabs button.on .cnt { background: var(--main); color: #fff; }
+  .view-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+  .view-switch button { border: 0; background: #fff; padding: 9px 18px; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .view-switch button + button { border-left: 1px solid var(--line); }
+  .view-switch button.on { background: var(--main); color: #fff; font-weight: bold; }
+  .cls-div { margin-top: 18px; padding-top: 6px; }
+  .cls-div h3 { font-size: 18px; margin: 0 0 8px; padding-left: 10px; border-left: 4px solid var(--main); }
+  .cls-ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #f2f5fb; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+  .cls-ctrl input { width: 70px; padding: 6px 8px; font-size: 15px; }
+  .cls-state { font-weight: bold; }
+  .cls-state.draft { color: var(--warn); }
+  .cls-state.saved { color: var(--ok); }
+  .cls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .cls-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; break-inside: avoid; }
+  .cls-head { background: #eef4ff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .cls-head b { font-size: 17px; }
+  .cls-head span { font-size: 13px; color: var(--muted); }
+  .cls-card ol { margin: 0; padding: 8px 12px 10px 34px; font-size: 14px; }
+  .cls-card li { padding: 3px 0; border-bottom: 1px dashed #eef0f4; }
+  .cls-card li:last-child { border-bottom: 0; }
+  .g-m { color: #2357b3; font-weight: bold; }
+  .g-f { color: #c0347a; font-weight: bold; }
+  .tag-new { background: #fff1c2; color: #7a5200; border-radius: 6px; padding: 0 6px; font-size: 12px; margin-left: 4px; }
+  .tag-memo { color: #b4400a; font-weight: bold; margin-left: 4px; cursor: help; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat { background: #f2f5fb; border-radius: 10px; padding: 10px 14px; min-width: 90px; cursor: pointer; border: 2px solid transparent; }
+  .stat.on { border-color: var(--main); }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .filters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 14px; align-items: end; }
+  .filters label { font-size: 13px; font-weight: bold; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: 14px; padding-bottom: 10px; }
+  .age-group { margin-top: 22px; }
+  .age-group h3 { font-size: 17px; margin: 0 0 8px; padding-left: 10px; border-left: 4px solid var(--main); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #f2f5fb; white-space: nowrap; }
+  td.memo { min-width: 220px; white-space: pre-wrap; }
+  tr.has-memo td.memo { background: var(--warn-bg); color: #5c3d00; font-weight: bold; }
+  .empty { color: var(--muted); text-align: center; padding: 30px; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  /* ================= 접수창 · 휴대폰 단계별 디자인 ================= */
+  :root {
+    --c1: #22a35a; --c1-soft: #e6f7ed;   /* 1단계 초록 */
+    --c2: #f08a24; --c2-soft: #fff1e3;   /* 2단계 주황 */
+    --c3: #1d9bd7; --c3-soft: #e3f4fc;   /* 3단계 하늘 */
+    --c4: #8a5cf0; --c4-soft: #f1ebff;   /* 4단계 보라 */
+    --sun: #ffc93c;
+  }
+  body.on-form { background: linear-gradient(180deg, #bfe8ff 0%, #e9f8ff 40%, #f3fbea 100%); background-attachment: fixed; }
+  body.on-form header { background: rgba(255, 255, 255, .85); backdrop-filter: blur(6px); }
+  body.on-form h1 { color: #1e6fb8; }
+  body.on-form nav button.on { background: var(--c1); border-color: var(--c1); }
+
+  .m-card { max-width: 480px; padding: 0; overflow: hidden; border: 0; border-radius: 24px; box-shadow: 0 10px 30px rgba(30, 80, 140, .15); }
+  .m-hero { position: relative; height: 170px; background: linear-gradient(180deg, #5cc2ff 0%, #a8e2ff 100%); overflow: hidden; color: #fff; }
+  .m-sky .sun { position: absolute; right: 24px; top: 14px; font-size: 44px; }
+  .m-sky .cloud { position: absolute; font-size: 34px; opacity: .95; }
+  .m-sky .c1 { left: 18px; top: 18px; } .m-sky .c2 { left: 150px; top: 40px; font-size: 26px; }
+  .m-hero-text { position: absolute; left: 22px; top: 62px; text-shadow: 0 2px 6px rgba(0, 70, 140, .35); }
+  .m-kicker { margin: 0; font-size: 14px; font-weight: bold; opacity: .95; }
+  .m-hero-text h2 { margin: 2px 0 0; font-size: 26px; color: #fff; }
+  .m-hill { position: absolute; left: -10%; right: -10%; bottom: -40px; height: 80px; background: #7fd36b; border-radius: 50% 50% 0 0; display: flex; justify-content: space-around; padding: 0 18%; font-size: 26px; }
+  .m-hill span { margin-top: -18px; }
+
+  .stepper { list-style: none; display: flex; justify-content: space-between; margin: 0; padding: 18px 22px 8px; background: #fff; }
+  .stepper li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #98a2b3; flex: 1; }
+  .stepper i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; font-size: 15px; background: #eef1f6; color: #98a2b3; transition: .2s; }
+  .stepper li.on i, .stepper li.done i { color: #fff; }
+  .stepper li.on span { font-weight: bold; }
+  .stepper li.s1.on i, .stepper li.s1.done i { background: var(--c1); } .stepper li.s1.on span { color: var(--c1); }
+  .stepper li.s2.on i, .stepper li.s2.done i { background: var(--c2); } .stepper li.s2.on span { color: var(--c2); }
+  .stepper li.s3.on i, .stepper li.s3.done i { background: var(--c3); } .stepper li.s3.on span { color: var(--c3); }
+  .stepper li.s4.on i, .stepper li.s4.done i { background: var(--c4); } .stepper li.s4.on span { color: var(--c4); }
+  .stepper li.on i { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(0, 0, 0, .06); }
+  .stepper li.done i::after { content: "✓"; }
+  .stepper li.done i { font-size: 0; } .stepper li.done i::after { font-size: 16px; }
+  .progress { height: 6px; background: #eef1f6; margin: 0 22px; border-radius: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; width: 25%; border-radius: 6px; background: var(--c1); transition: width .3s, background .3s; }
+  .progress-bar.at2 { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+  .progress-bar.at3 { background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); }
+  .progress-bar.at4 { background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4)); }
+
+  #campForm { padding: 6px 22px 22px; background: #fff; }
+  .step { animation: stepIn .25s ease; }
+  @keyframes stepIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+  .step-title { display: flex; gap: 12px; align-items: center; margin: 14px 0 16px; padding: 14px; border-radius: 16px; }
+  .step-title b { display: block; font-size: 19px; }
+  .step-title small { color: #667085; font-size: 13px; }
+  .step-emoji { font-size: 34px; width: 52px; height: 52px; display: grid; place-items: center; background: #fff; border-radius: 14px; box-shadow: 0 2px 6px rgba(0, 0, 0, .08); }
+  .s1 .step-title { background: var(--c1-soft); } .s1 .step-title b { color: var(--c1); }
+  .s2 .step-title { background: var(--c2-soft); } .s2 .step-title b { color: var(--c2); }
+  .s3 .step-title { background: var(--c3-soft); } .s3 .step-title b { color: var(--c3); }
+  .s4 .step-title { background: var(--c4-soft); } .s4 .step-title b { color: var(--c4); }
+
+  .field { margin-bottom: 16px; }
+  .field .f { display: block; font-weight: bold; font-size: 15px; margin-bottom: 6px; }
+  .field .opt { background: #eef1f6; color: #667085; border-radius: 6px; padding: 1px 6px; font-size: 11px; margin-left: 4px; }
+  .m-card input[type=text], .m-card input[type=tel], .m-card input[type=number], .m-card select, .m-card textarea {
+    font-size: 17px; padding: 13px 14px; border-radius: 12px; border: 2px solid #e4e7ec; background: #fbfcfe; transition: border-color .15s, background .15s;
+  }
+  .s1 input:focus, .s1 select:focus { border-color: var(--c1); background: #fff; outline: none; }
+  .s2 input:focus, .s2 select:focus { border-color: var(--c2); background: #fff; outline: none; }
+  .s3 input:focus { border-color: var(--c3); background: #fff; outline: none; }
+  .s4 textarea:focus { border-color: var(--c4); background: #fff; outline: none; }
+  .m-card .site-box { margin: -4px 0 16px; border-radius: 12px; background: #fffbe6; border: 2px dashed var(--sun); color: #7a5a00; }
+
+  .pill-row { display: flex; gap: 10px; }
+  .pill { flex: 1; position: relative; }
+  .pill input, .opt-card input { position: absolute; opacity: 0; pointer-events: none; }
+  .pill > span { display: block; text-align: center; padding: 14px 8px; border: 2px solid #e4e7ec; border-radius: 14px; font-size: 17px; font-weight: bold; cursor: pointer; background: #fbfcfe; transition: .15s; }
+  .pill.boy input:checked + span { border-color: #3b82f6; background: #e8f1ff; color: #1d5fd1; }
+  .pill.girl input:checked + span { border-color: #ec4899; background: #fdebf4; color: #c0267a; }
+  .pill input:focus-visible + span, .opt-card input:focus-visible + span { outline: 3px solid #a5c8ff; }
+
+  .opt-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+  .opt-card { position: relative; display: block; }
+  .opt-card > span { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 2px solid #e4e7ec; border-radius: 14px; cursor: pointer; background: #fbfcfe; font-size: 15px; line-height: 1.4; transition: .15s; word-break: keep-all; }
+  .m-card .hint, .m-card .site-box, .m-card .memo-guide, .step-title small { word-break: keep-all; }
+  .opt-card em { font-style: normal; font-size: 24px; width: 40px; height: 40px; display: grid; place-items: center; background: #fff; border-radius: 10px; flex: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+  .opt-card input:checked + span { border-color: var(--c3); background: var(--c3-soft); box-shadow: 0 0 0 3px rgba(29, 155, 215, .12); }
+  .opt-card input:checked + span::after { content: "✓"; margin-left: auto; color: #fff; background: var(--c3); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; flex: none; }
+
+  .m-card .memo-guide { border-radius: 12px; }
+  .summary { background: var(--c4-soft); border-radius: 16px; padding: 14px 16px; margin: 6px 0 16px; font-size: 14px; }
+  .summary h4 { margin: 0 0 8px; color: var(--c4); font-size: 15px; }
+  .summary dl { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; margin: 0; }
+  .summary dt { color: #667085; }
+  .summary dd { margin: 0; font-weight: bold; color: #1f2633; word-break: keep-all; }
+  .m-card .consent { border-radius: 14px; background: #f5f7fb; }
+  .m-card .consent input { width: 20px; height: 20px; vertical-align: -4px; accent-color: var(--c4); }
+
+  .step-nav { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 14px 0 4px; margin-top: 8px; background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 30%); }
+  .step-nav .btn { flex: 1; padding: 15px; font-size: 17px; border-radius: 14px; font-weight: bold; }
+  .step-nav #prevBtn { flex: 0 0 34%; }
+  .m-card .btn { background: var(--c1); }
+  .m-card .btn.line { background: #fff; color: #475467; border: 2px solid #e4e7ec; }
+  .step-nav.at2 #nextBtn { background: var(--c2); }
+  .step-nav.at3 #nextBtn { background: var(--c3); }
+  .m-card .btn.go { background: linear-gradient(90deg, var(--c4), #e0559b); box-shadow: 0 6px 16px rgba(138, 92, 240, .35); }
+  .step-msg { color: var(--err); font-weight: bold; font-size: 14px; margin: 4px 0 0; }
+
+  .m-card .result { margin: 0 22px 16px; border-radius: 16px; }
+  .m-card #doneActions { padding: 0 22px 22px; margin: 0; }
+  .m-card #doneActions .btn { width: 100%; padding: 14px; border-radius: 14px; font-size: 16px; }
+  .ticket-card { border-radius: 24px; border: 0; box-shadow: 0 10px 30px rgba(30, 80, 140, .15); }
+  .ticket-card .btn { border-radius: 14px; }
+
+  @media (max-width: 520px) {
+    body.on-form main.wrap { padding: 12px 10px 40px; }
+    .m-card { border-radius: 20px; }
+    .head-row { padding: 10px 0; }
+    h1 { font-size: 18px; }
+    nav button { padding: 6px 12px; font-size: 14px; }
+  }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    .notice, header, .toolbar, .filters, .stats, .view-switch, .div-tabs, .cls-ctrl { display: none !important; }
+    body { background: #fff; }
+    .card { border: 0; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="notice">교육용 연습 앱 · 이 브라우저에만 저장됨 · 실제 아이 정보는 입력하지 마세요(가상 이름·테스트 번호만)</div>
+
+<header>
+  <div class="wrap head-row">
+    <h1>⛺ 어린이 캠프 접수</h1>
+    <nav>
+      <button type="button" id="tabForm" class="on">접수하기</button>
+      <button type="button" id="tabAdmin">관리자</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== 접수창 ===================== -->
+  <section id="viewForm">
+    <div class="card form-card m-card">
+      <div class="m-hero">
+        <div class="m-sky"><span class="sun">☀️</span><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span></div>
+        <div class="m-hero-text">
+          <p class="m-kicker">전국 교회 어린이 캠프</p>
+          <h2>⛺ 캠프 참가 접수</h2>
+        </div>
+        <div class="m-hill"><span>🌲</span><span>⛺</span><span>🌳</span><span>🌲</span></div>
+      </div>
+
+      <ol class="stepper" id="stepper">
+        <li data-s="1" class="s1"><i>1</i><span>어린이</span></li>
+        <li data-s="2" class="s2"><i>2</i><span>연락처</span></li>
+        <li data-s="3" class="s3"><i>3</i><span>이동</span></li>
+        <li data-s="4" class="s4"><i>4</i><span>확인</span></li>
+      </ol>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+      <form id="campForm" novalidate>
+        <input type="hidden" id="requestKey">
+
+        <!-- 1단계 · 어린이 정보 -->
+        <div class="step s1" data-step="1">
+          <div class="step-title"><span class="step-emoji">🧒</span><div><b>어린이 정보</b><small>캠프에 참가하는 어린이를 알려 주세요</small></div></div>
+
+          <div class="field">
+            <label class="f" for="childName">어린이 이름 <span class="req">*</span></label>
+            <input type="text" id="childName" maxlength="20" placeholder="예: 가상어린이01" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="f" for="grade">학년 <span class="req">*</span></label>
+            <select id="grade">
+              <option value="">학년을 골라 주세요</option>
+              <optgroup label="유치부">
+                <option value="K5">유치부 5세</option>
+                <option value="K6">유치부 6세</option>
+                <option value="K7">유치부 7세</option>
+              </optgroup>
+              <optgroup label="초등부">
+                <option value="E1">초등 1학년</option>
+                <option value="E2">초등 2학년</option>
+                <option value="E3">초등 3학년</option>
+                <option value="E4">초등 4학년</option>
+                <option value="E5">초등 5학년</option>
+                <option value="E6">초등 6학년</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="site-box" id="siteBox">학년을 고르면 캠프 장소가 표시돼요.</div>
+          <div class="field">
+            <label class="f" for="age">나이 <span class="req">*</span></label>
+            <input type="number" id="age" min="4" max="14" step="1" placeholder="예: 9" inputmode="numeric">
+            <div class="hint" id="ageHint">학년을 고르면 자동으로 채워져요 · 4~14세</div>
+          </div>
+          <div class="field">
+            <span class="f">성별 <span class="req">*</span></span>
+            <div class="pill-row" id="genderRow">
+              <label class="pill boy"><input type="radio" name="gender" value="남"><span>👦 남자</span></label>
+              <label class="pill girl"><input type="radio" name="gender" value="여"><span>👧 여자</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2단계 · 교회와 연락처 -->
+        <div class="step s2 hidden" data-step="2">
+          <div class="step-title"><span class="step-emoji">⛪</span><div><b>교회 · 연락처</b><small>다니는 교회와 연락받을 번호예요</small></div></div>
+
+          <div class="field">
+            <label class="f" for="region">지역 <span class="req">*</span></label>
+            <select id="region">
+              <option value="">지역을 골라 주세요</option>
+              <option>서울</option><option>부산</option><option>대구</option><option>인천</option>
+              <option>광주</option><option>대전</option><option>울산</option><option>세종</option>
+              <option>경기</option><option>강원</option><option>충북</option><option>충남</option>
+              <option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="f" for="church">교회 이름 <span class="req">*</span></label>
+            <input type="text" id="church" maxlength="40" placeholder="예: 가상교회" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="f" for="parentPhone">📱 부모님 연락처 <span class="req">*</span></label>
+            <input type="tel" id="parentPhone" placeholder="010-0000-0001" inputmode="tel">
+          </div>
+          <div class="field">
+            <label class="f" for="childPhone">📱 본인(어린이) 연락처 <span class="opt">선택</span></label>
+            <input type="tel" id="childPhone" placeholder="010-0000-0002" inputmode="tel">
+            <div class="hint">휴대폰이 없으면 비워 두세요</div>
+          </div>
+        </div>
+
+        <!-- 3단계 · 캠프 이동 -->
+        <div class="step s3 hidden" data-step="3">
+          <div class="step-title"><span class="step-emoji">🚌</span><div><b>캠프 이동</b><small>갈 때와 돌아올 때 방법을 골라 주세요</small></div></div>
+
+          <div class="field">
+            <span class="f">🚩 캠프에 갈 때 <span class="req">*</span></span>
+            <div class="opt-list" id="goRow">
+              <label class="opt-card"><input type="radio" name="goMethod" value="bus"><span><em>🚌</em><span><b>기쁜소식대덕교회</b>에 모여서 단체 버스로 함께 이동</span></span></label>
+              <label class="opt-card"><input type="radio" name="goMethod" value="parent"><span><em>🚗</em><span>부모님이 캠프 장소(<b class="siteNameGo">학년 선택 후 표시</b>)로 직접 데려다줌</span></span></label>
+              <label class="opt-card"><input type="radio" name="goMethod" value="other"><span><em>✏️</em><span>기타 (아래에 적어 주세요)</span></span></label>
+            </div>
+            <input type="text" id="goNote" maxlength="100" placeholder="예: 둘째 날 오후에 도착 예정">
+            <div class="hint">늦게 도착하거나 다른 분이 데려다주시면 적어 주세요 (기타는 필수)</div>
+          </div>
+
+          <div class="field">
+            <span class="f">🏠 캠프를 마치고 귀가 <span class="req">*</span></span>
+            <div class="opt-list" id="returnRow">
+              <label class="opt-card"><input type="radio" name="returnMethod" value="daedeok"><span><em>🚌</em><span><b>기쁜소식대덕교회</b>로 함께 이동해서 부모님과 만나 귀가</span></span></label>
+              <label class="opt-card"><input type="radio" name="returnMethod" value="site"><span><em>🚗</em><span>캠프 장소(<b id="siteName">학년 선택 후 표시</b>)로 부모님이 직접 와서 데려감</span></span></label>
+              <label class="opt-card"><input type="radio" name="returnMethod" value="other"><span><em>✏️</em><span>기타 (아래에 적어 주세요)</span></span></label>
+            </div>
+            <input type="text" id="returnNote" maxlength="100" placeholder="예: 조부모님이 대덕교회로 오심">
+            <div class="hint">부모님 말고 다른 분이 데려가시면 누가 오시는지 적어 주세요 (기타는 필수)</div>
+          </div>
+        </div>
+
+        <!-- 4단계 · 참고사항과 확인 -->
+        <div class="step s4 hidden" data-step="4">
+          <div class="step-title"><span class="step-emoji">📝</span><div><b>참고사항 · 확인</b><small>마지막으로 한 번 확인해 주세요</small></div></div>
+
+          <div class="field">
+            <label class="f" for="memo">💊 담당교사 참고사항 <span class="opt">선택</span></label>
+            <div class="memo-guide">캠프 중 먹어야 하는 약, 알레르기(음식·약물), 담당교사가 꼭 알아야 할 특이사항을 적어 주세요.</div>
+            <textarea id="memo" maxlength="500" placeholder="예: 땅콩 알레르기 있음 / 저녁 식후 약 1회 복용"></textarea>
+            <div class="hint"><span id="memoCount">0</span> / 500자</div>
+          </div>
+
+          <div class="summary" id="summary"></div>
+
+          <div class="consent">
+            <label><input type="checkbox" id="consent"> <b>개인정보 수집·이용에 동의합니다. <span class="req">*</span></b></label>
+            <div class="hint">수집 목적: 캠프 참가 접수 및 안전 관리 · 항목: 위 입력 항목 · 보유기간: 확인 필요(운영 주체가 정해야 함)</div>
+          </div>
+        </div>
+
+        <div class="step-nav" id="stepNav">
+          <button type="button" class="btn line" id="prevBtn">◀ 이전</button>
+          <button type="button" class="btn" id="nextBtn">다음 ▶</button>
+          <button type="submit" class="btn go" id="submitBtn">🎒 접수하기</button>
+        </div>
+      </form>
+
+      <div id="result" class="result" role="status" aria-live="polite"></div>
+      <div class="actions hidden" id="doneActions">
+        <button type="button" class="btn line" id="resetBtn">➕ 다른 어린이 새로 접수</button>
+      </div>
+    </div>
+
+    <div id="ticketBox" class="card ticket-card hidden">
+      <h2>🎫 접수완료 티켓</h2>
+      <p class="sub">캠프 접수 장소에서 이 티켓을 보여 주세요. 이미지로 저장해서 부모님과 아이 카카오톡으로 보내 두면 편해요.</p>
+      <img id="ticketImg" class="ticket-img" alt="접수완료 티켓">
+      <div class="actions">
+        <button type="button" class="btn" id="shareTicketBtn">카카오톡 등으로 공유</button>
+        <button type="button" class="btn line" id="saveTicketBtn">이미지로 저장</button>
+      </div>
+      <p id="ticketMsg" class="hint" style="font-size:14px;margin-top:10px"></p>
+      <p class="hint">※ 휴대폰 번호로 카톡이 자동 발송되지는 않아요. 공유 버튼으로 카카오톡을 골라 직접 보내 주세요.</p>
+    </div>
+  </section>
+
+  <!-- ===================== 관리자창 ===================== -->
+  <section id="viewAdmin" class="hidden">
+
+    <div id="adminLogin" class="card login">
+      <h2 id="loginTitle">관리자 로그인</h2>
+      <p class="sub" id="loginSub">관리자 비밀번호를 입력하세요.</p>
+      <form id="loginForm">
+        <label class="f" for="adminPw">비밀번호</label>
+        <input type="password" id="adminPw" autocomplete="current-password">
+        <div id="pw2Box" class="hidden" style="margin-top:10px">
+          <label class="f" for="adminPw2">비밀번호 다시 입력</label>
+          <input type="password" id="adminPw2" autocomplete="new-password">
+        </div>
+        <div id="loginMsg" class="msg-err"></div>
+        <div class="actions"><button type="submit" class="btn" id="loginBtn">로그인</button></div>
+      </form>
+      <p class="hint" style="margin-top:14px">※ 연습용 잠금이에요. 파일 하나짜리 앱이라 진짜 보안 장치가 아니에요.</p>
+    </div>
+
+    <div id="adminPanel" class="card hidden">
+      <div class="toolbar">
+        <div>
+          <h2>접수 현황 (연령별)</h2>
+          <p class="sub" style="margin:0">총 <b id="totalCount">0</b>명 접수 · 화면 표시 <b id="shownCount">0</b>명</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn small line" id="csvBtn">엑셀용 CSV 저장</button>
+          <button type="button" class="btn small line" id="printBtn">인쇄</button>
+          <button type="button" class="btn small line" id="logoutBtn">로그아웃</button>
+        </div>
+      </div>
+
+      <div class="div-tabs" id="divTabs" role="tablist"></div>
+
+      <div class="view-switch" role="group" aria-label="보기 방식">
+        <button type="button" data-view="list" class="on">📋 명단 보기</button>
+        <button type="button" data-view="class">🧑‍🤝‍🧑 반 편성 보기</button>
+      </div>
+
+      <div class="stats" id="ageStats"></div>
+
+      <div class="filters" id="filtersBox">
+        <div>
+          <label for="fAge">연령</label>
+          <select id="fAge"><option value="">전체</option></select>
+        </div>
+        <div>
+          <label for="fGrade">학년</label>
+          <select id="fGrade"><option value="">전체</option></select>
+        </div>
+        <div>
+          <label for="fRegion">지역</label>
+          <select id="fRegion"><option value="">전체</option></select>
+        </div>
+        <div>
+          <label for="fGo">갈 때 이동</label>
+          <select id="fGo">
+            <option value="">전체</option>
+            <option value="bus">대덕교회 단체 버스</option>
+            <option value="parent">부모님이 캠프 장소로</option>
+            <option value="other">기타</option>
+            <option value="none">미기록</option>
+          </select>
+        </div>
+        <div>
+          <label for="fReturn">귀가 방법</label>
+          <select id="fReturn">
+            <option value="">전체</option>
+            <option value="daedeok">대덕교회에서 만남</option>
+            <option value="site">캠프 장소에서 데려감</option>
+            <option value="other">기타</option>
+            <option value="none">미기록</option>
+          </select>
+        </div>
+        <div>
+          <label for="fText">교회·이름·접수번호</label>
+          <input type="text" id="fText" placeholder="예: 0004">
+        </div>
+        <label class="chk"><input type="checkbox" id="fMemo"> 메모 있는 아이만</label>
+      </div>
+
+      <div id="adminList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORE_KEY = "kidsCamp.entries.v1";
+  const PW_KEY = "kidsCamp.adminPwHash.v1";
+  const SESSION_KEY = "kidsCamp.adminOk";
+
+  const GRADE_LABEL = {
+    K5: "유치부 5세", K6: "유치부 6세", K7: "유치부 7세",
+    E1: "초등 1학년", E2: "초등 2학년", E3: "초등 3학년",
+    E4: "초등 4학년", E5: "초등 5학년", E6: "초등 6학년"
+  };
+  const GRADE_ORDER = Object.keys(GRADE_LABEL);
+  const PHONE_RE = /^010-?\d{4}-?\d{4}$/;
+  // 관리자 화면 학년 묶음 탭
+  const DIVISIONS = [
+    { id: "all", label: "전체", grades: null },
+    { id: "kinder", label: "유치부 (5·6·7세)", grades: ["K5", "K6", "K7"], site: "거창" },
+    { id: "e12", label: "초등 1·2학년", grades: ["E1", "E2"], site: "거창" },
+    { id: "e34", label: "초등 3·4학년", grades: ["E3", "E4"], site: "수성" },
+    { id: "e56", label: "초등 5·6학년", grades: ["E5", "E6"], site: "수성" }
+  ];
+  let curDiv = "all";
+
+  // 학년별 캠프 장소 · 귀가 방법
+  const SITE_GEOCHANG = "기쁜소식거창교회";
+  const SITE_SUSEONG = "기쁜소식대구수성교회";
+  const RETURN_PLACE = "기쁜소식대덕교회";
+  function campSiteOf(grade) {
+    if (["K5", "K6", "K7", "E1", "E2"].includes(grade)) return SITE_GEOCHANG;
+    if (["E3", "E4", "E5", "E6"].includes(grade)) return SITE_SUSEONG;
+    return "";
+  }
+  function goText(x) {
+    const note = x.goNote ? " · " + x.goNote : "";
+    if (x.goMethod === "bus") return RETURN_PLACE + "에서 단체 버스" + note;
+    if (x.goMethod === "parent") return "부모님이 캠프 장소(" + (x.campSite || campSiteOf(x.grade)) + ")로 데려다줌" + note;
+    if (x.goMethod === "other") return "기타" + note;
+    return "미기록";
+  }
+  function returnText(x) {
+    const note = x.returnNote ? " · " + x.returnNote : "";
+    if (x.returnMethod === "daedeok") return RETURN_PLACE + "에서 부모님과 만남" + note;
+    if (x.returnMethod === "site") return "캠프 장소(" + (x.campSite || campSiteOf(x.grade)) + ")에서 부모님이 데려감" + note;
+    if (x.returnMethod === "other") return "기타" + note;
+    return "미기록";
+  }
+  const inDiv = (x, divId) => {
+    const d = DIVISIONS.find((v) => v.id === divId);
+    return !d || !d.grades || d.grades.includes(x.grade);
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function normPhone(p) {
+    const d = String(p).replace(/\D/g, "");
+    return d.length === 11 ? d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7) : p;
+  }
+  function newKey() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  // ---------- 저장소 ----------
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return null; }
+  }
+  function saveEntries(arr) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+    // 저장 후 다시 읽어서 실제로 들어갔는지 확인
+    const check = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    return check.length === arr.length;
+  }
+
+  // ---------- 탭 ----------
+  function show(view) {
+    $("viewForm").classList.toggle("hidden", view !== "form");
+    $("viewAdmin").classList.toggle("hidden", view !== "admin");
+    $("tabForm").classList.toggle("on", view === "form");
+    $("tabAdmin").classList.toggle("on", view === "admin");
+    document.body.classList.toggle("on-form", view === "form");
+    if (view === "admin") openAdmin();
+  }
+  $("tabForm").addEventListener("click", () => { location.hash = "form"; show("form"); });
+  $("tabAdmin").addEventListener("click", () => { location.hash = "admin"; show("admin"); });
+
+  // ---------- 접수창 ----------
+  $("requestKey").value = newKey();
+  $("memo").addEventListener("input", () => { $("memoCount").textContent = $("memo").value.length; });
+
+  function updateSite() {
+    const g = $("grade").value, site = campSiteOf(g);
+    $("siteBox").innerHTML = site
+      ? "📍 " + esc(GRADE_LABEL[g]) + " 캠프 장소: <b>" + esc(site) + "</b> · 갈 때는 <b>" + RETURN_PLACE + "</b>에서 버스로 함께 가거나 부모님이 직접 데려다주실 수 있어요. 캠프를 마치면 모두 <b>" + RETURN_PLACE + "</b>로 모여 부모님과 만나요."
+      : "학년을 고르면 캠프 장소가 표시돼요.";
+    $("siteName").textContent = site || "학년 선택 후 표시";
+    document.querySelectorAll(".siteNameGo").forEach((el) => { el.textContent = site || "학년 선택 후 표시"; });
+  }
+  $("grade").addEventListener("change", updateSite);
+
+  // 학년을 고르면 나이를 자동으로 채움 (유치부 표기와 같은 세는 나이 기준 · 다르면 직접 고칠 수 있음)
+  const GRADE_AGE = { K5: 5, K6: 6, K7: 7, E1: 8, E2: 9, E3: 10, E4: 11, E5: 12, E6: 13 };
+  $("grade").addEventListener("change", () => {
+    const a = GRADE_AGE[$("grade").value];
+    if (!a) return;
+    $("age").value = a;
+    $("age").dispatchEvent(new Event("input", { bubbles: true })); // 나이 칸의 빨간 표시도 지움
+    $("ageHint").textContent = "학년에 맞춰 " + a + "세로 채웠어요 · 다르면 직접 고쳐 주세요";
+  });
+  $("saveTicketBtn").addEventListener("click", saveTicket);
+  $("shareTicketBtn").addEventListener("click", shareTicket);
+
+  function clearErrors() {
+    document.querySelectorAll(".bad").forEach((el) => el.classList.remove("bad"));
+    document.querySelectorAll("#campForm .msg-err").forEach((el) => el.remove());
+  }
+  function markError(el, msg) {
+    el.classList.add("bad");
+    const m = document.createElement("div");
+    m.className = "msg-err";
+    m.textContent = msg;
+    (["returnRow", "goRow"].includes(el.id) ? el : el.parentElement).appendChild(m);
+  }
+
+  function validate() {
+    clearErrors();
+    const errs = [];
+    const data = {
+      region: $("region").value,
+      church: $("church").value.trim(),
+      childName: $("childName").value.trim(),
+      grade: $("grade").value,
+      age: $("age").value.trim(),
+      gender: (document.querySelector("input[name=gender]:checked") || {}).value || "",
+      parentPhone: $("parentPhone").value.trim(),
+      childPhone: $("childPhone").value.trim(),
+      goMethod: (document.querySelector("input[name=goMethod]:checked") || {}).value || "",
+      goNote: $("goNote").value.trim(),
+      returnMethod: (document.querySelector("input[name=returnMethod]:checked") || {}).value || "",
+      returnNote: $("returnNote").value.trim(),
+      memo: $("memo").value.trim(),
+      consent: $("consent").checked
+    };
+    data.campSite = campSiteOf(data.grade);
+    const err = (id, msg) => { errs.push(msg); markError($(id), msg); };
+
+    if (!data.region) err("region", "지역을 선택해 주세요.");
+    if (!data.church) err("church", "교회 이름을 적어 주세요.");
+    if (!data.childName) err("childName", "어린이 이름을 적어 주세요.");
+    if (!data.grade) err("grade", "학년을 선택해 주세요.");
+    const ageNum = Number(data.age);
+    if (!data.age || !Number.isInteger(ageNum) || ageNum < 4 || ageNum > 14) err("age", "나이는 4~14 사이 숫자로 적어 주세요.");
+    if (!data.gender) err("genderRow", "성별을 선택해 주세요.");
+    if (!PHONE_RE.test(data.parentPhone)) err("parentPhone", "부모님 연락처를 010-0000-0000 형식으로 적어 주세요.");
+    if (data.childPhone && !PHONE_RE.test(data.childPhone)) err("childPhone", "본인 연락처는 010-0000-0000 형식이거나 비워 두세요.");
+    if (!data.goMethod) err("goRow", "캠프에 갈 때 이동 방법을 골라 주세요.");
+    else if (data.goMethod === "other" && !data.goNote) err("goNote", "기타를 고르셨으면 이동 방법을 적어 주세요.");
+    if (!data.returnMethod) err("returnRow", "캠프를 마치고 귀가 방법을 골라 주세요.");
+    else if (data.returnMethod === "other" && !data.returnNote) err("returnNote", "기타를 고르셨으면 귀가 방법을 적어 주세요.");
+    if (data.memo.length > 500) err("memo", "메모는 500자까지 적을 수 있어요.");
+    if (!data.consent) err("consent", "개인정보 수집·이용 동의가 필요해요.");
+
+    data.age = ageNum;
+    data.parentPhone = normPhone(data.parentPhone);
+    data.childPhone = data.childPhone ? normPhone(data.childPhone) : "";
+    return { errs, data };
+  }
+
+  function showResult(ok, html) {
+    const r = $("result");
+    r.className = "result " + (ok ? "ok" : "fail");
+    r.innerHTML = html;
+    if (!ok) hideTicket();
+  }
+
+  // ---------- 접수완료 티켓 (기차표 모양) ----------
+  let ticketBlob = null, ticketName = "";
+
+  function maskPhone(p) {
+    const m = String(p || "").match(/^(\d{3})-?\d{4}-?(\d{4})$/);
+    return m ? m[1] + "-****-" + m[2] : "-";
+  }
+  function goFrom(x) {
+    if (x.goMethod === "bus") return { place: RETURN_PLACE, how: "단체 버스" };
+    if (x.goMethod === "parent") return { place: "부모님 차량", how: "캠프 장소로 직접" };
+    return { place: "기타", how: x.goNote || "" };
+  }
+  function backTo(x) {
+    if (x.returnMethod === "daedeok") return { place: RETURN_PLACE, how: "부모님과 만남" };
+    if (x.returnMethod === "site") return { place: x.campSite, how: "캠프 장소에서 부모님이 데려감" };
+    return { place: "기타", how: x.returnNote || "" };
+  }
+
+  function drawTicket(x) {
+    const W = 1200, H = 560, STUB = 300, FONT = "'Malgun Gothic','Apple SD Gothic Neo',sans-serif";
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    const rr = (px, py, w, h, r) => {
+      g.beginPath();
+      g.moveTo(px + r, py); g.arcTo(px + w, py, px + w, py + h, r); g.arcTo(px + w, py + h, px, py + h, r);
+      g.arcTo(px, py + h, px, py, r); g.arcTo(px, py, px + w, py, r); g.closePath();
+    };
+    const text = (s, px, py, size, color, weight, maxW, align) => {
+      g.font = (weight || "normal") + " " + size + "px " + FONT;
+      while (maxW && size > 12 && g.measureText(s).width > maxW) { size -= 1; g.font = (weight || "normal") + " " + size + "px " + FONT; }
+      g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "alphabetic";
+      g.fillText(s, px, py);
+    };
+
+    // 바탕 + 양쪽 펀칭 구멍
+    g.fillStyle = "#ffffff"; rr(0, 0, W, H, 28); g.fill();
+    g.save(); rr(0, 0, W, H, 28); g.clip();
+    g.fillStyle = "#2f6fde"; g.fillRect(0, 0, W, 92);
+    g.fillStyle = "#e9f0fd"; g.fillRect(W - STUB, 92, STUB, H - 92);
+    g.restore();
+    g.globalCompositeOperation = "destination-out";
+    [[W - STUB, 0], [W - STUB, H]].forEach(([cx, cy]) => { g.beginPath(); g.arc(cx, cy, 22, 0, Math.PI * 2); g.fill(); });
+    g.globalCompositeOperation = "source-over";
+    // 절취선
+    g.strokeStyle = "#9fb6e0"; g.lineWidth = 3; g.setLineDash([10, 10]);
+    g.beginPath(); g.moveTo(W - STUB, 30); g.lineTo(W - STUB, H - 30); g.stroke(); g.setLineDash([]);
+
+    // 머리띠
+    text("⛺ 어린이 캠프 접수완료 티켓", 40, 60, 34, "#fff", "bold", 560);
+    text("CAMP TICKET", W - STUB - 30, 58, 22, "#d6e4ff", "bold", 220, "right");
+    text("접수완료", W - STUB / 2, 60, 30, "#fff", "bold", STUB - 40, "center");
+
+    // 이름 · 학년
+    text("이름", 40, 140, 18, "#667085");
+    text(x.childName, 40, 192, 48, "#1f2633", "bold", 420);
+    const ageLabel = GRADE_LABEL[x.grade] === "유치부 " + x.age + "세" ? "" : " · " + x.age + "세";
+    text((GRADE_LABEL[x.grade] || x.grade) + ageLabel + " · " + x.gender, 480, 192, 28, "#1f2633", "bold", W - STUB - 520);
+    text(x.region + " · " + x.church, 40, 230, 22, "#475467", "normal", W - STUB - 80);
+
+    // 출발 → 캠프 → 귀가 (기차표 노선처럼)
+    const y0 = 300, colW = (W - STUB - 80) / 3;
+    const legs = [
+      { title: "갈 때", a: goFrom(x) },
+      { title: "캠프 장소", a: { place: x.campSite, how: "" } },
+      { title: "귀가", a: backTo(x) }
+    ];
+    legs.forEach((l, i) => {
+      const lx = 40 + colW * i;
+      text(l.title, lx, y0, 18, "#667085");
+      text(l.a.place, lx, y0 + 42, 28, i === 1 ? "#2f6fde" : "#1f2633", "bold", colW - 50);
+      if (l.a.how) text(l.a.how, lx, y0 + 74, 18, "#475467", "normal", colW - 50);
+      if (i < 2) text("→", lx + colW - 34, y0 + 42, 30, "#9fb6e0", "bold");
+    });
+
+    // 아래 정보
+    g.strokeStyle = "#e4e7ec"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(40, 410); g.lineTo(W - STUB - 40, 410); g.stroke();
+    text("부모님 연락처", 40, 448, 16, "#667085");
+    text(maskPhone(x.parentPhone), 40, 480, 24, "#1f2633", "bold");
+    text("접수일시", 330, 448, 16, "#667085");
+    text(new Date(x.createdAt).toLocaleString("ko-KR"), 330, 480, 22, "#1f2633", "bold", 400);
+    text(x.memo ? "⚠ 담당교사 참고사항 있음" : "", 40, 530, 18, "#b4400a", "bold");
+    text("교육용 연습 티켓", W - STUB - 40, 530, 14, "#98a2b3", "normal", 200, "right");
+
+    // 오른쪽 떼는 부분: 접수번호 + 바코드 모양
+    const sx = W - STUB / 2;
+    text("접수번호", sx, 140, 18, "#475467", "normal", 0, "center");
+    const parts = String(x.no).split("-");
+    text(parts.slice(0, 2).join("-"), sx, 180, 24, "#1f2633", "bold", STUB - 40, "center");
+    text(parts[2] || "", sx, 240, 56, "#2f6fde", "bold", STUB - 40, "center");
+    // 접수번호로 만든 막대 무늬 (장식용 · 스캔용 바코드 아님)
+    let seed = 0; for (const ch of String(x.no)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    let bx = W - STUB + 40; g.fillStyle = "#1f2633";
+    while (bx < W - 40) {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      const bw = 2 + (seed % 4);
+      g.fillRect(bx, 290, bw, 110);
+      bx += bw + 2 + ((seed >> 8) % 4);
+    }
+    text(x.no, sx, 430, 16, "#475467", "normal", STUB - 40, "center");
+    text("접수 장소에서", sx, 490, 18, "#475467", "normal", 0, "center");
+    text("이 화면을 보여 주세요", sx, 518, 18, "#475467", "bold", 0, "center");
+    return c;
+  }
+
+  function hideTicket() {
+    $("ticketBox").classList.add("hidden");
+    ticketBlob = null;
+  }
+
+  function showTicket(x) {
+    const c = drawTicket(x);
+    ticketName = "캠프티켓_" + x.no + ".png";
+    $("ticketImg").src = c.toDataURL("image/png");
+    $("ticketImg").alt = x.childName + " 접수완료 티켓 · 접수번호 " + x.no;
+    $("ticketBox").classList.remove("hidden");
+    $("ticketMsg").textContent = "";
+    ticketBlob = null;
+    c.toBlob((b) => { ticketBlob = b; }, "image/png");
+    $("ticketBox").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function saveTicket() {
+    const a = document.createElement("a");
+    a.href = $("ticketImg").src;
+    a.download = ticketName;
+    a.click();
+    $("ticketMsg").textContent = "티켓 이미지를 저장했어요. 사진첩(다운로드)에서 카톡으로 보내 주세요.";
+  }
+
+  async function shareTicket() {
+    const msg = $("ticketMsg");
+    try {
+      if (!ticketBlob) throw new Error("not-ready");
+      const file = new File([ticketBlob], ticketName, { type: "image/png" });
+      if (!(navigator.canShare && navigator.canShare({ files: [file] }))) throw new Error("no-share");
+      await navigator.share({ files: [file], title: "어린이 캠프 접수완료 티켓" });
+      msg.textContent = "공유 창을 열었어요. 카카오톡을 골라 부모님·아이에게 보내 주세요.";
+    } catch (e) {
+      if (e && e.name === "AbortError") { msg.textContent = "공유를 취소했어요."; return; }
+      msg.textContent = "이 기기에서는 바로 공유가 안 돼요. [이미지로 저장] 후 카톡에서 사진으로 보내 주세요.";
+    }
+  }
+
+  // ---------- 단계별 화면 ----------
+  const STEP_COUNT = 4;
+  let step = 1;
+  const stepEl = (n) => document.querySelector(".step[data-step='" + n + "']");
+
+  function goStep(n, noScroll) {
+    step = Math.min(STEP_COUNT, Math.max(1, n));
+    document.querySelectorAll(".step").forEach((s) => s.classList.toggle("hidden", Number(s.dataset.step) !== step));
+    document.querySelectorAll("#stepper li").forEach((li) => {
+      const s = Number(li.dataset.s);
+      li.classList.toggle("on", s === step);
+      li.classList.toggle("done", s < step);
+    });
+    $("progressBar").style.width = (step / STEP_COUNT * 100) + "%";
+    $("progressBar").className = "progress-bar at" + step;
+    $("prevBtn").classList.toggle("hidden", step === 1);
+    $("nextBtn").classList.toggle("hidden", step === STEP_COUNT);
+    $("submitBtn").classList.toggle("hidden", step !== STEP_COUNT);
+    $("stepNav").className = "step-nav at" + step;
+    if (step === STEP_COUNT) fillSummary();
+    const m = document.querySelector(".step-msg"); if (m) m.remove();
+    if (!noScroll) $("stepper").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // 지금 단계의 오류만 보여 주기 (다른 단계의 빨간 표시는 지움)
+  function checkStep(n) {
+    validate();
+    document.querySelectorAll(".step").forEach((s) => {
+      if (Number(s.dataset.step) === n) return;
+      s.querySelectorAll(".bad").forEach((el) => el.classList.remove("bad"));
+      s.querySelectorAll(".msg-err").forEach((el) => el.remove());
+    });
+    return !stepEl(n).querySelector(".bad");
+  }
+
+  function nextStep() {
+    const old = document.querySelector(".step-msg"); if (old) old.remove();
+    if (!checkStep(step)) {
+      const msg = document.createElement("p");
+      msg.className = "step-msg";
+      msg.textContent = "빨간색으로 표시된 곳을 확인해 주세요 🙏";
+      $("stepNav").before(msg);
+      const first = stepEl(step).querySelector(".bad");
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    goStep(step + 1);
+  }
+
+  function fillSummary() {
+    const g = $("grade").value;
+    const pick = (name) => (document.querySelector("input[name=" + name + "]:checked") || {}).value || "";
+    const x = {
+      grade: g, campSite: campSiteOf(g),
+      goMethod: pick("goMethod"), goNote: $("goNote").value.trim(),
+      returnMethod: pick("returnMethod"), returnNote: $("returnNote").value.trim()
+    };
+    const rows = [
+      ["이름", $("childName").value.trim()],
+      ["학년 · 나이", (GRADE_LABEL[g] || "-") + " · " + ($("age").value || "-") + "세 · " + (pick("gender") || "-")],
+      ["교회", ($("region").value || "-") + " · " + ($("church").value.trim() || "-")],
+      ["부모님 연락처", $("parentPhone").value.trim() || "-"],
+      ["캠프 장소", x.campSite || "-"],
+      ["갈 때", goText(x)],
+      ["귀가", returnText(x)]
+    ];
+    $("summary").innerHTML = "<h4>📋 입력한 내용</h4><dl>" +
+      rows.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>";
+  }
+
+  // 고친 칸은 바로 빨간 표시를 지움
+  function clearFieldError(e) {
+    const t = e.target;
+    const box = t.closest(".opt-list, .pill-row") || t;
+    const field = t.closest(".field, .consent") || t.parentElement;
+    box.classList.remove("bad");
+    t.classList.remove("bad");
+    if (t.id === "goNote") $("goRow").classList.remove("bad");
+    if (t.id === "returnNote") $("returnRow").classList.remove("bad");
+    if (field) field.querySelectorAll(".msg-err").forEach((m) => m.remove());
+    const sm = document.querySelector(".step-msg");
+    if (sm && !document.querySelector(".step:not(.hidden) .bad")) sm.remove();
+    if ($("result").classList.contains("fail") && !document.querySelector(".bad")) { $("result").className = "result"; $("result").innerHTML = ""; }
+  }
+  $("campForm").addEventListener("input", clearFieldError);
+  $("campForm").addEventListener("change", clearFieldError);
+
+  $("nextBtn").addEventListener("click", nextStep);
+  $("prevBtn").addEventListener("click", () => goStep(step - 1));
+  document.querySelectorAll("#stepper li").forEach((li) =>
+    li.addEventListener("click", () => { const s = Number(li.dataset.s); if (s < step) goStep(s); }));
+
+  function formDone(done) {
+    $("campForm").classList.toggle("hidden", done);
+    $("stepper").classList.toggle("hidden", done);
+    document.querySelector(".progress").classList.toggle("hidden", done);
+    $("doneActions").classList.toggle("hidden", !done);
+  }
+
+  $("campForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (step < STEP_COUNT) { nextStep(); return; } // 앞 단계에서 Enter를 누르면 '다음'으로
+    const { errs, data } = validate();
+    if (errs.length) {
+      // 오류가 있는 가장 앞 단계로 돌아가기
+      const badStep = [...document.querySelectorAll(".step")].find((s) => s.querySelector(".bad"));
+      const n = badStep ? Number(badStep.dataset.step) : step;
+      if (n !== step) { goStep(n); checkStep(n); }
+      showResult(false, "<b>접수되지 않았어요.</b> " + n + "단계에서 빨간색으로 표시된 곳을 고쳐 주세요.");
+      const first = stepEl(n).querySelector(".bad");
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    const btn = $("submitBtn");
+    btn.disabled = true;
+    try {
+      const entries = loadEntries();
+      if (entries === null) throw new Error("저장된 자료를 읽지 못했어요.");
+
+      // 같은 요청키로 다시 누르면 새로 저장하지 않고 처음 접수번호를 보여 줌
+      const key = $("requestKey").value;
+      const dup = entries.find((x) => x.requestKey === key);
+      if (dup) {
+        showResult(true, "이미 접수된 신청이에요. 접수번호 <strong class='no'>" + esc(dup.no) + "</strong>");
+        formDone(true);
+        showTicket(dup);
+        return;
+      }
+
+      const now = new Date();
+      const ymd = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+      const seq = entries.length + 1;
+      const entry = Object.assign({}, data, {
+        no: "CAMP-" + ymd + "-" + String(seq).padStart(4, "0"),
+        requestKey: key,
+        createdAt: now.toISOString()
+      });
+      delete entry.consent;
+      entry.consentAt = now.toISOString();
+
+      entries.push(entry);
+      const ok = saveEntries(entries);
+      if (!ok) throw new Error("저장 확인에 실패했어요.");
+
+      showResult(true,
+        "<b>접수 완료</b> (이 브라우저에 저장됨)<br>접수번호 <strong class='no'>" + esc(entry.no) + "</strong><br>" +
+        esc(entry.childName) + " · " + esc(GRADE_LABEL[entry.grade]) + " · " + esc(entry.church) + "<br>" +
+        "캠프 장소: <b>" + esc(entry.campSite) + "</b><br>갈 때: <b>" + esc(goText(entry)) + "</b><br>귀가 방법: <b>" + esc(returnText(entry)) + "</b>");
+      formDone(true);
+      showTicket(entry);
+    } catch (ex) {
+      showResult(false, "<b>접수되지 않았어요.</b> 저장 중 문제가 생겼어요(" + esc(ex.message) + "). 잠시 뒤 다시 [접수하기]를 눌러 주세요.");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("resetBtn").addEventListener("click", () => {
+    $("campForm").reset();
+    clearErrors();
+    $("memoCount").textContent = "0";
+    $("ageHint").textContent = "학년을 고르면 자동으로 채워져요 · 4~14세";
+    updateSite();
+    hideTicket();
+    $("requestKey").value = newKey();
+    $("result").className = "result";
+    $("result").innerHTML = "";
+    formDone(false);
+    goStep(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // ---------- 관리자 ----------
+  async function sha256(text) {
+    if (!(window.crypto && crypto.subtle)) throw new Error("이 브라우저는 비밀번호 확인 기능을 지원하지 않아요.");
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kidsCamp:" + text));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function openAdmin() {
+    const loggedIn = sessionStorage.getItem(SESSION_KEY) === "1";
+    $("adminLogin").classList.toggle("hidden", loggedIn);
+    $("adminPanel").classList.toggle("hidden", !loggedIn);
+    if (loggedIn) { renderAdmin(); return; }
+
+    const hasPw = !!localStorage.getItem(PW_KEY);
+    $("loginTitle").textContent = hasPw ? "관리자 로그인" : "관리자 비밀번호 만들기";
+    $("loginSub").textContent = hasPw ? "관리자 비밀번호를 입력하세요." : "처음 사용하시네요. 관리자 비밀번호(4자 이상)를 정해 주세요.";
+    $("pw2Box").classList.toggle("hidden", hasPw);
+    $("loginBtn").textContent = hasPw ? "로그인" : "비밀번호 정하기";
+    $("loginMsg").textContent = "";
+    $("adminPw").value = ""; $("adminPw2").value = "";
+  }
+
+  let failCount = 0, lockUntil = 0;
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("loginMsg");
+    msg.textContent = "";
+    if (Date.now() < lockUntil) {
+      msg.textContent = "여러 번 틀려서 잠시 잠겼어요. " + Math.ceil((lockUntil - Date.now()) / 1000) + "초 뒤 다시 해 주세요.";
+      return;
+    }
+    const pw = $("adminPw").value;
+    try {
+      const saved = localStorage.getItem(PW_KEY);
+      if (!saved) {
+        if (pw.length < 4) { msg.textContent = "비밀번호는 4자 이상으로 정해 주세요."; return; }
+        if (pw !== $("adminPw2").value) { msg.textContent = "두 비밀번호가 달라요."; return; }
+        localStorage.setItem(PW_KEY, await sha256(pw));
+      } else if ((await sha256(pw)) !== saved) {
+        failCount++;
+        if (failCount >= 5) { lockUntil = Date.now() + 30000; failCount = 0; }
+        msg.textContent = "비밀번호가 맞지 않아요.";
+        return;
+      }
+      failCount = 0;
+      sessionStorage.setItem(SESSION_KEY, "1");
+      openAdmin();
+    } catch (ex) {
+      msg.textContent = ex.message;
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem(SESSION_KEY); openAdmin(); });
+
+  // 필터 옵션
+  (function initFilters() {
+    for (let a = 4; a <= 14; a++) $("fAge").insertAdjacentHTML("beforeend", "<option value='" + a + "'>" + a + "세</option>");
+    GRADE_ORDER.forEach((g) => $("fGrade").insertAdjacentHTML("beforeend", "<option value='" + g + "'>" + GRADE_LABEL[g] + "</option>"));
+    Array.from($("region").options).slice(1).forEach((o) => $("fRegion").insertAdjacentHTML("beforeend", "<option>" + esc(o.value) + "</option>"));
+    ["fAge", "fGrade", "fRegion", "fGo", "fReturn", "fMemo"].forEach((id) => $(id).addEventListener("change", renderAdmin));
+    $("fText").addEventListener("input", renderAdmin);
+  })();
+
+  function filtered(all) {
+    const fa = $("fAge").value, fg = $("fGrade").value, fr = $("fRegion").value;
+    const ft = $("fText").value.trim().toLowerCase(), fm = $("fMemo").checked;
+    const fRet = $("fReturn").value, fGo = $("fGo").value;
+    return all.filter((x) =>
+      inDiv(x, curDiv) &&
+      (!fGo || (fGo === "none" ? !x.goMethod : x.goMethod === fGo)) &&
+      (!fRet || (fRet === "none" ? !x.returnMethod : x.returnMethod === fRet)) &&
+      (!fa || String(x.age) === fa) &&
+      (!fg || x.grade === fg) &&
+      (!fr || x.region === fr) &&
+      (!fm || (x.memo && x.memo.trim())) &&
+      (!ft || (x.church + " " + x.childName + " " + x.no).toLowerCase().includes(ft))
+    );
+  }
+
+  function renderAdmin() {
+    if (sessionStorage.getItem(SESSION_KEY) !== "1") return;
+    const all = loadEntries();
+    if (all === null) {
+      $("adminList").innerHTML = "<p class='empty'>저장된 자료를 읽지 못했어요.</p>";
+      return;
+    }
+    $("totalCount").textContent = all.length;
+
+    // 학년 묶음 탭
+    $("divTabs").innerHTML = DIVISIONS.map((d) => {
+      const n = all.filter((x) => inDiv(x, d.id)).length;
+      return "<button type='button' role='tab' data-div='" + d.id + "' aria-selected='" + (d.id === curDiv) + "'" +
+        (d.id === curDiv ? " class='on'" : "") + ">" + esc(d.label) +
+        (d.site ? " <small>· " + esc(d.site) + "</small>" : "") + "<span class='cnt'>" + n + "</span></button>";
+    }).join("");
+    $("divTabs").querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => {
+        curDiv = b.dataset.div;
+        $("fAge").value = ""; $("fGrade").value = ""; // 탭을 바꾸면 연령·학년 거르기는 초기화
+        renderAdmin();
+      }));
+
+    // 보기 방식: 명단 / 반 편성
+    document.querySelectorAll(".view-switch button").forEach((b) => b.classList.toggle("on", b.dataset.view === viewMode));
+    $("ageStats").classList.toggle("hidden", viewMode === "class");
+    $("filtersBox").classList.toggle("hidden", viewMode === "class");
+    if (viewMode === "class") {
+      $("shownCount").textContent = all.filter((x) => inDiv(x, curDiv)).length;
+      renderClasses(all);
+      return;
+    }
+
+    // 연령별 인원 카드 (현재 탭 안에서)
+    const divAll = all.filter((x) => inDiv(x, curDiv));
+    const byAge = {};
+    divAll.forEach((x) => { byAge[x.age] = (byAge[x.age] || 0) + 1; });
+    const ages = Object.keys(byAge).map(Number).sort((a, b) => a - b);
+    const curAge = $("fAge").value;
+    $("ageStats").innerHTML =
+      "<div class='stat" + (curAge === "" ? " on" : "") + "' data-age=''><b>" + divAll.length + "</b><span>전체</span></div>" +
+      ages.map((a) => "<div class='stat" + (curAge === String(a) ? " on" : "") + "' data-age='" + a + "'><b>" + byAge[a] + "</b><span>" + a + "세</span></div>").join("");
+    $("ageStats").querySelectorAll(".stat").forEach((el) =>
+      el.addEventListener("click", () => { $("fAge").value = el.dataset.age; renderAdmin(); }));
+
+    const list = filtered(all);
+    $("shownCount").textContent = list.length;
+    if (!list.length) {
+      $("adminList").innerHTML = "<p class='empty'>" + (all.length ? "조건에 맞는 접수가 없어요." : "아직 접수된 어린이가 없어요.") + "</p>";
+      return;
+    }
+
+    // 연령별로 묶어서 표시
+    const cmap = classMap(all);
+    const groups = {};
+    list.forEach((x) => { (groups[x.age] = groups[x.age] || []).push(x); });
+    const html = Object.keys(groups).map(Number).sort((a, b) => a - b).map((age) => {
+      const rows = groups[age].sort((a, b) =>
+        GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grade) ||
+        a.region.localeCompare(b.region, "ko") || a.church.localeCompare(b.church, "ko") ||
+        a.childName.localeCompare(b.childName, "ko"));
+      const memoCnt = rows.filter((x) => x.memo).length;
+      return "<div class='age-group'><h3>" + age + "세 · " + rows.length + "명" +
+        (memoCnt ? " <span style='color:var(--warn);font-size:14px'>(메모 " + memoCnt + "건)</span>" : "") + "</h3>" +
+        "<div class='table-wrap'><table><thead><tr>" +
+        "<th>접수번호</th><th>이름</th><th>학년</th><th>반</th><th>성별</th><th>지역</th><th>교회</th><th>캠프 장소</th><th>갈 때 이동</th><th>귀가 방법</th><th>부모님 연락처</th><th>본인 연락처</th><th>메모(약·알레르기·특이사항)</th><th>접수일시</th>" +
+        "</tr></thead><tbody>" +
+        rows.map((x) => "<tr class='" + (x.memo ? "has-memo" : "") + "'>" +
+          "<td>" + esc(x.no) + "</td><td>" + esc(x.childName) + "</td><td>" + esc(GRADE_LABEL[x.grade] || x.grade) + "</td>" +
+          "<td>" + esc(cmap[x.no] || "미편성") + "</td>" +
+          "<td>" + esc(x.gender) + "</td><td>" + esc(x.region) + "</td><td>" + esc(x.church) + "</td>" +
+          "<td>" + esc(x.campSite || campSiteOf(x.grade)) + "</td>" +
+          "<td" + (x.goMethod && x.goMethod !== "bus" ? " class='ret-site'" : "") + ">" + esc(goText(x)) + "</td>" +
+          "<td" + (x.returnMethod && x.returnMethod !== "daedeok" ? " class='ret-site'" : "") + ">" + esc(returnText(x)) + "</td>" +
+          "<td>" + esc(x.parentPhone) + "</td><td>" + esc(x.childPhone || "-") + "</td>" +
+          "<td class='memo'>" + (x.memo ? "⚠ " + esc(x.memo) : "-") + "</td>" +
+          "<td>" + esc(new Date(x.createdAt).toLocaleString("ko-KR")) + "</td></tr>").join("") +
+        "</tbody></table></div></div>";
+    }).join("");
+    $("adminList").innerHTML = html;
+  }
+
+  // ---------- 반 편성 ----------
+  // 관리자가 학년 묶음마다 '반 개수'를 먼저 정하면, 그 개수에 맞춰 아이들을 나눠요.
+  // 같은 학년 묶음(=같은 캠프 장소·비슷한 학년) 안에서만 반을 나눠요.
+  // 남자·여자를 따로 줄 세운 뒤 반마다 번갈아 넣어서 반별 인원과 남녀 수가 1명 이상 차이 나지 않게 해요.
+  // 줄 세울 때 나이·교회 순으로 정렬해서 같은 교회·같은 나이 아이들이 한 반에 몰리지 않게 퍼뜨려요.
+  const CLS_KEY = "kidsCamp.classes.v1";
+  const MAX_CLASSES = 30;
+  let viewMode = "list";
+  const countDraft = {};
+  const clampCount = (v) => Math.min(MAX_CLASSES, Math.max(1, Math.round(Number(v)) || 1));
+
+  function loadCls() {
+    try { const o = JSON.parse(localStorage.getItem(CLS_KEY) || "{}"); return o && typeof o === "object" ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function saveCls(o) { localStorage.setItem(CLS_KEY, JSON.stringify(o)); }
+
+  const kidSort = (a, b) => a.age - b.age || a.church.localeCompare(b.church, "ko") || a.childName.localeCompare(b.childName, "ko");
+
+  function buildClasses(kids, count) {
+    const k = clampCount(count);
+    const groups = Array.from({ length: k }, () => []);
+    const boys = kids.filter((x) => x.gender === "남").sort(kidSort);
+    const girls = kids.filter((x) => x.gender !== "남").sort(kidSort);
+    boys.forEach((x, i) => groups[i % k].push(x.no));
+    const off = boys.length % k; // 남자가 적게 들어간 반부터 여자를 넣어 총인원도 맞춤
+    girls.forEach((x, i) => groups[(off + i) % k].push(x.no));
+    return groups;
+  }
+
+  // 저장된 편성이 있으면 그대로 쓰고, 그 뒤에 접수한 아이만 빈자리가 많은 반에 더해요.
+  function classesFor(div, all) {
+    const kids = all.filter((x) => inDiv(x, div.id));
+    const byNo = {}; kids.forEach((x) => { byNo[x.no] = x; });
+    const saved = loadCls()[div.id];
+    if (!saved) {
+      const count = countDraft[div.id] || 1;
+      return { saved: false, count, groups: buildClasses(kids, count), added: {}, kids, byNo };
+    }
+    const groups = saved.groups.map((g) => g.filter((no) => byNo[no]));
+    const count = groups.length;
+    const placed = new Set(groups.flat());
+    const added = {};
+    // 저장 뒤 접수한 아이: 같은 성별이 가장 적은 반 → 총인원이 가장 적은 반 순으로 넣어요.
+    kids.filter((x) => !placed.has(x.no)).sort(kidSort).forEach((x) => {
+      const sameG = (g) => g.filter((no) => byNo[no].gender === x.gender).length;
+      const target = groups.slice().sort((a, b) => sameG(a) - sameG(b) || a.length - b.length)[0];
+      target.push(x.no);
+      added[x.no] = true;
+    });
+    return { saved: true, savedAt: saved.savedAt, count, groups, added, kids, byNo };
+  }
+
+  function classMap(all) {
+    const map = {};
+    DIVISIONS.filter((d) => d.grades).forEach((d) => {
+      const c = classesFor(d, all);
+      if (!c.saved) return;
+      c.groups.forEach((g, i) => g.forEach((no) => { map[no] = (i + 1) + "반" + (c.added[no] ? "(추가)" : ""); }));
+    });
+    return map;
+  }
+
+  function renderClasses(all) {
+    const divs = DIVISIONS.filter((d) => d.grades && (curDiv === "all" || d.id === curDiv));
+    $("adminList").innerHTML = divs.map((d) => {
+      const c = classesFor(d, all);
+      const head = "<h3>" + esc(d.label) + " · " + esc(d.site) + " — " + c.kids.length + "명 · " + c.groups.length + "개 반</h3>";
+      const addedCnt = Object.keys(c.added).length;
+      const sizes = c.groups.map((g) => g.length);
+      const perClass = c.kids.length
+        ? "<span>· 한 반 " + (Math.min(...sizes) === Math.max(...sizes) ? Math.min(...sizes) : Math.min(...sizes) + "~" + Math.max(...sizes)) + "명</span>"
+        : "<span>· 아직 접수된 아이가 없어요</span>";
+      const ctrl = "<div class='cls-ctrl'>" +
+        "<label>반 개수 <input type='number' min='1' max='" + MAX_CLASSES + "' value='" + c.count + "' data-count='" + d.id + "'" + (c.saved ? " disabled" : "") + "> 개</label>" +
+        perClass +
+        (c.saved
+          ? "<span class='cls-state saved'>✔ 반 편성 저장됨 (" + esc(new Date(c.savedAt).toLocaleString("ko-KR")) + ")</span>" +
+            (addedCnt ? "<span>· 저장 뒤 접수한 " + addedCnt + "명은 남녀·인원이 적은 반에 자동 추가</span>" : "") +
+            (addedCnt ? "<button type='button' class='btn small' data-save='" + d.id + "'>추가된 아이까지 저장</button>" : "") +
+            "<button type='button' class='btn small line' data-reset='" + d.id + "'>다시 나누기 (반 개수 바꾸기)</button>"
+          : "<span class='cls-state draft'>미리보기 (아직 저장 안 됨 · 새로 접수하면 반이 바뀔 수 있어요)</span>" +
+            "<button type='button' class='btn small' data-save='" + d.id + "'>이 편성으로 저장</button>") +
+        "</div>";
+      const cards = c.groups.map((g, i) => {
+        const kids = g.map((no) => c.byNo[no]);
+        const m = kids.filter((x) => x.gender === "남").length;
+        return "<div class='cls-card'><div class='cls-head'><b>" + esc(d.label.replace(/\s*\(.*\)/, "")) + " " + (i + 1) + "반</b>" +
+          "<span>남 " + m + " · 여 " + (kids.length - m) + " · 총 " + kids.length + "명</span></div>" +
+          (kids.length ? "" : "<p class='hint' style='padding:10px 12px;margin:0'>아직 배정된 아이가 없어요.</p>") + "<ol>" +
+          kids.map((x) => "<li><span class='" + (x.gender === "남" ? "g-m" : "g-f") + "'>" + esc(x.gender) + "</span> " +
+            esc(x.childName) + " <small>(" + x.age + "세 · " + esc(x.church) + ")</small>" +
+            (x.memo ? "<span class='tag-memo' title='" + esc(x.memo) + "'>⚠메모</span>" : "") +
+            (c.added[x.no] ? "<span class='tag-new'>추가</span>" : "") + "</li>").join("") +
+          "</ol></div>";
+      }).join("");
+      return "<div class='cls-div'>" + head + ctrl + "<div class='cls-grid'>" + cards + "</div></div>";
+    }).join("") + "<p class='hint' style='margin-top:14px'>※ 학년 묶음마다 반 개수를 먼저 정하면 그 개수에 맞춰 나눠요. 학년 묶음(같은 캠프 장소) 안에서만 나눠요. 반별 인원과 남녀 수는 1명 이상 차이 나지 않게, 같은 교회·같은 나이 아이들은 여러 반에 고르게 퍼지게 나눠요. ⚠메모에 마우스를 올리면 내용이 보여요.</p>";
+
+    $("adminList").querySelectorAll("input[data-count]").forEach((inp) =>
+      inp.addEventListener("change", () => {
+        countDraft[inp.dataset.count] = clampCount(inp.value);
+        renderAdmin();
+      }));
+    $("adminList").querySelectorAll("button[data-save]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const d = DIVISIONS.find((v) => v.id === b.dataset.save);
+        const c = classesFor(d, loadEntries() || []);
+        const o = loadCls();
+        o[d.id] = { count: c.groups.length, groups: c.groups, savedAt: new Date().toISOString() };
+        try { saveCls(o); } catch (e) { alert("반 편성을 저장하지 못했어요."); return; }
+        renderAdmin();
+      }));
+    $("adminList").querySelectorAll("button[data-reset]").forEach((b) =>
+      b.addEventListener("click", () => {
+        if (!confirm("저장된 반 편성을 풀고 처음부터 다시 나눌까요? (접수 내역은 그대로예요)")) return;
+        const o = loadCls();
+        countDraft[b.dataset.reset] = o[b.dataset.reset] ? o[b.dataset.reset].groups.length : 1; // 반 개수는 그대로 두고 아이만 다시 나눔
+        delete o[b.dataset.reset];
+        saveCls(o);
+        renderAdmin();
+      }));
+  }
+
+  document.querySelectorAll(".view-switch button").forEach((b) =>
+    b.addEventListener("click", () => { viewMode = b.dataset.view; renderAdmin(); }));
+
+  // CSV 저장 (현재 필터 결과)
+  $("csvBtn").addEventListener("click", () => {
+    const all = loadEntries() || [];
+    const list = filtered(all).sort((a, b) => a.age - b.age);
+    const cmap = classMap(all);
+    const head = ["접수번호", "연령", "학년", "반", "이름", "성별", "지역", "교회", "캠프장소", "갈때이동", "귀가방법", "부모님연락처", "본인연락처", "메모", "접수일시"];
+    const cell = (v) => {
+      let s = String(v == null ? "" : v);
+      if (/^[=+\-@]/.test(s)) s = "'" + s; // 엑셀 수식 실행 방지
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const lines = [head.map(cell).join(",")].concat(list.map((x) => [
+      x.no, x.age, GRADE_LABEL[x.grade] || x.grade, cmap[x.no] || "미편성", x.childName, x.gender, x.region, x.church,
+      x.campSite || campSiteOf(x.grade), goText(x), returnText(x),
+      x.parentPhone, x.childPhone, x.memo, new Date(x.createdAt).toLocaleString("ko-KR")
+    ].map(cell).join(",")));
+    const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "어린이캠프_접수명단.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $("printBtn").addEventListener("click", () => window.print());
+
+  // 다른 탭에서 접수되면 관리자 화면 자동 갱신
+  window.addEventListener("storage", (e) => { if (e.key === STORE_KEY) renderAdmin(); });
+
+  goStep(1, true);
+  show(location.hash === "#admin" ? "admin" : "form");
+})();
+</script>
+</body>
+</html>
