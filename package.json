@@ -1,0 +1,12 @@
+{
+  "name": "kids-camp",
+  "private": true,
+  "description": "제57회 겨울키즈캠프 접수 (Cloudflare Pages + Functions + D1)",
+  "scripts": {
+    "db:local": "wrangler d1 execute kids-camp-db --local --file=schema.sql",
+    "dev": "wrangler pages dev public --port 8788 --ip 127.0.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

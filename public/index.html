@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>어린이 캠프 접수</title>
+<title>제57회 겨울키즈캠프 접수</title>
 <style>
   :root {
     --bg: #f6f7fb; --card: #fff; --line: #dfe3ec; --text: #1f2633; --muted: #667085;
@@ -81,6 +81,10 @@
   .cls-card ol { margin: 0; padding: 8px 12px 10px 34px; font-size: 14px; }
   .cls-card li { padding: 3px 0; border-bottom: 1px dashed #eef0f4; }
   .cls-card li:last-child { border-bottom: 0; }
+  .cls-card.boys { border-color: #b9d3ff; } .cls-card.boys .cls-head { background: #e8f1ff; } .cls-card.boys .cls-head b { color: #1d5fd1; }
+  .cls-card.girls { border-color: #f6c1dc; } .cls-card.girls .cls-head { background: #fdebf4; } .cls-card.girls .cls-head b { color: #c0267a; }
+  .split-tag, .mix-tag { font-size: 12px; font-weight: bold; border-radius: 6px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+  .split-tag { background: #fdebf4; color: #c0267a; } .mix-tag { background: #e6f7ed; color: #1d8a4b; }
   .g-m { color: #2357b3; font-weight: bold; }
   .g-f { color: #c0347a; font-weight: bold; }
   .tag-new { background: #fff1c2; color: #7a5200; border-radius: 6px; padding: 0 6px; font-size: 12px; margin-left: 4px; }
@@ -126,6 +130,35 @@
   .m-hero-text h2 { margin: 2px 0 0; font-size: 26px; color: #fff; }
   .m-hill { position: absolute; left: -10%; right: -10%; bottom: -40px; height: 80px; background: #7fd36b; border-radius: 50% 50% 0 0; display: flex; justify-content: space-around; padding: 0 18%; font-size: 26px; }
   .m-hill span { margin-top: -18px; }
+  .m-banner { background: #cfeaff; line-height: 0; }
+  .m-banner img { display: block; width: 100%; height: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .camp-info { background: #fffdf3; border-bottom: 1px solid #f3e6b5; padding: 12px 22px; font-size: 15px; }
+  .camp-info > div { display: flex; gap: 10px; align-items: center; }
+  .camp-info em { font-style: normal; font-size: 18px; }
+  .camp-info b { color: #8a5a00; margin-right: 8px; }
+  .my-entry { padding: 12px 22px 0; }
+  .my-entry > .btn { width: 100%; }
+  .my-box { margin-top: 10px; background: #f5f7fb; border-radius: 14px; padding: 14px; }
+  .btn.danger { background: #fff; color: #c0362c; border: 1px solid #e8a39d; }
+  .edit-dlg { width: min(720px, 94vw); max-height: 90vh; border: 0; border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+  .edit-dlg::backdrop { background: rgba(20, 30, 50, .45); }
+  .edit-dlg h2 { margin: 0 0 4px; }
+  .edit-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .edit-actions #editCancelReg { margin-left: auto; }
+  .btn.mini { padding: 4px 10px; font-size: 13px; }
+  .tag-edit { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #e0482f; color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap; }
+  .tag-edit-old { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #eef0f4; color: #667085; font-size: 12px; white-space: nowrap; cursor: help; }
+  tr.edited > td { background: #fff4f1; }
+  tr.edit-detail > td { background: #fff4f1; border-top: 0; font-size: 13px; color: #8a2a17; padding-top: 2px; }
+  tr.edit-detail .chg { display: inline-block; margin: 2px 10px 2px 0; }
+  tr.edit-detail .chg s { color: #98a2b3; }
+  tr.edit-detail .btn { margin-left: 6px; }
+  .edit-notice { color: #e0482f; font-weight: bold; cursor: pointer; text-decoration: underline; }
+  .cancelled-box { margin-top: 22px; }
+  .cancelled-box h3 { color: #98a2b3; font-size: 16px; }
+  .cancelled-box td { color: #98a2b3; }
+  @media (max-width: 640px) { .edit-dlg .grid { grid-template-columns: 1fr; } }
 
   .stepper { list-style: none; display: flex; justify-content: space-between; margin: 0; padding: 18px 22px 8px; background: #fff; }
   .stepper li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #98a2b3; flex: 1; }
@@ -231,11 +264,10 @@
 </head>
 <body>
 
-<div class="notice">교육용 연습 앱 · 이 브라우저에만 저장됨 · 실제 아이 정보는 입력하지 마세요(가상 이름·테스트 번호만)</div>
 
 <header>
   <div class="wrap head-row">
-    <h1>⛺ 어린이 캠프 접수</h1>
+    <h1>❄️ 겨울키즈캠프 접수</h1>
     <nav>
       <button type="button" id="tabForm" class="on">접수하기</button>
       <button type="button" id="tabAdmin">관리자</button>
@@ -248,13 +280,27 @@
   <!-- ===================== 접수창 ===================== -->
   <section id="viewForm">
     <div class="card form-card m-card">
-      <div class="m-hero">
-        <div class="m-sky"><span class="sun">☀️</span><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span></div>
-        <div class="m-hero-text">
-          <p class="m-kicker">전국 교회 어린이 캠프</p>
-          <h2>⛺ 캠프 참가 접수</h2>
+      <div class="m-banner">
+        <img src="images/winter-kids-camp.png" alt="제57회 겨울키즈캠프" width="256" height="147">
+        <h2 class="sr-only">제57회 겨울키즈캠프 참가 접수</h2>
+      </div>
+
+      <div class="camp-info">
+        <div><em>📞</em><span><b>문의</b>010-8742-3882</span></div>
+      </div>
+
+      <div class="my-entry">
+        <button type="button" class="btn small line" id="myOpenBtn">✏️ 이미 접수했나요? 내 접수 수정·취소</button>
+        <div id="myBox" class="my-box hidden">
+          <p class="hint">접수완료 티켓에 적힌 <b>접수번호</b>와 <b>수정 코드</b>를 넣어 주세요.</p>
+          <label class="f" for="myNo">접수번호</label>
+          <input type="text" id="myNo" placeholder="예: W001" autocomplete="off" autocapitalize="characters">
+          <label class="f" for="myCode" style="margin-top:10px">수정 코드</label>
+          <input type="text" id="myCode" placeholder="예: K7P3QX" maxlength="6" autocomplete="off" autocapitalize="characters">
+          <div id="myMsg" class="msg-err"></div>
+          <button type="button" class="btn" id="myFindBtn" style="margin-top:12px;width:100%">내 접수 불러오기</button>
+          <p class="hint">수정 코드를 잃어버렸으면 문의 번호로 연락해 주세요.</p>
         </div>
-        <div class="m-hill"><span>🌲</span><span>⛺</span><span>🌳</span><span>🌲</span></div>
       </div>
 
       <ol class="stepper" id="stepper">
@@ -288,18 +334,14 @@
               <optgroup label="초등부">
                 <option value="E1">초등 1학년</option>
                 <option value="E2">초등 2학년</option>
-                <option value="E3">초등 3학년</option>
-                <option value="E4">초등 4학년</option>
-                <option value="E5">초등 5학년</option>
-                <option value="E6">초등 6학년</option>
               </optgroup>
             </select>
           </div>
           <div class="site-box" id="siteBox">학년을 고르면 캠프 장소가 표시돼요.</div>
           <div class="field">
             <label class="f" for="age">나이 <span class="req">*</span></label>
-            <input type="number" id="age" min="4" max="14" step="1" placeholder="예: 9" inputmode="numeric">
-            <div class="hint" id="ageHint">학년을 고르면 자동으로 채워져요 · 4~14세</div>
+            <input type="number" id="age" min="4" max="10" step="1" placeholder="예: 7" inputmode="numeric">
+            <div class="hint" id="ageHint">학년을 고르면 자동으로 채워져요 · 4~10세</div>
           </div>
           <div class="field">
             <span class="f">성별 <span class="req">*</span></span>
@@ -381,7 +423,7 @@
 
           <div class="consent">
             <label><input type="checkbox" id="consent"> <b>개인정보 수집·이용에 동의합니다. <span class="req">*</span></b></label>
-            <div class="hint">수집 목적: 캠프 참가 접수 및 안전 관리 · 항목: 위 입력 항목 · 보유기간: 확인 필요(운영 주체가 정해야 함)</div>
+            <div class="hint">수집 목적: 캠프 참가 접수 및 안전 관리 · 항목: 위 입력 항목 · 보유기간: 캠프 종료 3일 뒤(2027년 1월 5일) 모두 삭제</div>
           </div>
         </div>
 
@@ -420,21 +462,17 @@
       <form id="loginForm">
         <label class="f" for="adminPw">비밀번호</label>
         <input type="password" id="adminPw" autocomplete="current-password">
-        <div id="pw2Box" class="hidden" style="margin-top:10px">
-          <label class="f" for="adminPw2">비밀번호 다시 입력</label>
-          <input type="password" id="adminPw2" autocomplete="new-password">
-        </div>
         <div id="loginMsg" class="msg-err"></div>
         <div class="actions"><button type="submit" class="btn" id="loginBtn">로그인</button></div>
       </form>
-      <p class="hint" style="margin-top:14px">※ 연습용 잠금이에요. 파일 하나짜리 앱이라 진짜 보안 장치가 아니에요.</p>
+      <p class="hint" style="margin-top:14px">※ 비밀번호는 서버(Cloudflare)에 설정한 값이에요. 5번 틀리면 15분 동안 잠겨요.</p>
     </div>
 
     <div id="adminPanel" class="card hidden">
       <div class="toolbar">
         <div>
           <h2>접수 현황 (연령별)</h2>
-          <p class="sub" style="margin:0">총 <b id="totalCount">0</b>명 접수 · 화면 표시 <b id="shownCount">0</b>명</p>
+          <p class="sub" style="margin:0">총 <b id="totalCount">0</b>명 접수 · 화면 표시 <b id="shownCount">0</b>명 <span id="editNotice"></span></p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn small line" id="csvBtn">엑셀용 CSV 저장</button>
@@ -487,28 +525,57 @@
         </div>
         <div>
           <label for="fText">교회·이름·접수번호</label>
-          <input type="text" id="fText" placeholder="예: 0004">
+          <input type="text" id="fText" placeholder="예: W004">
         </div>
         <label class="chk"><input type="checkbox" id="fMemo"> 메모 있는 아이만</label>
+        <label class="chk"><input type="checkbox" id="fEdited"> ✏️ 확인 안 한 수정만</label>
       </div>
 
       <div id="adminList"></div>
+      <div id="cancelledBox"></div>
     </div>
   </section>
 </main>
+
+<!-- 접수 내용 고치기 (부모님 · 관리자 같이 씀) -->
+<dialog id="editDlg" class="edit-dlg">
+  <form id="editForm" novalidate>
+    <h2 id="editTitle">접수 내용 수정</h2>
+    <p class="sub" id="editSub"></p>
+    <div class="grid">
+      <div><label class="f" for="eChildName">어린이 이름</label><input type="text" id="eChildName" maxlength="20"></div>
+      <div><label class="f" for="eGrade">학년</label><select id="eGrade"></select></div>
+      <div><label class="f" for="eAge">나이</label><input type="number" id="eAge" min="4" max="10" inputmode="numeric"></div>
+      <div><label class="f" for="eGender">성별</label><select id="eGender"><option value="남">남</option><option value="여">여</option></select></div>
+      <div><label class="f" for="eRegion">지역</label><select id="eRegion"></select></div>
+      <div><label class="f" for="eChurch">교회 이름</label><input type="text" id="eChurch" maxlength="40"></div>
+      <div><label class="f" for="eParentPhone">부모님 연락처</label><input type="tel" id="eParentPhone" inputmode="tel"></div>
+      <div><label class="f" for="eChildPhone">본인 연락처 (선택)</label><input type="tel" id="eChildPhone" inputmode="tel"></div>
+      <div><label class="f" for="eGoMethod">갈 때 이동</label>
+        <select id="eGoMethod"><option value="bus">기쁜소식대덕교회에서 단체 버스</option><option value="parent">부모님이 캠프 장소로 직접</option><option value="other">기타</option></select></div>
+      <div><label class="f" for="eGoNote">갈 때 메모</label><input type="text" id="eGoNote" maxlength="100" placeholder="기타면 꼭 적어 주세요"></div>
+      <div><label class="f" for="eReturnMethod">귀가 방법</label>
+        <select id="eReturnMethod"><option value="daedeok">기쁜소식대덕교회에서 부모님과 만남</option><option value="site">캠프 장소에서 부모님이 데려감</option><option value="other">기타</option></select></div>
+      <div><label class="f" for="eReturnNote">귀가 메모</label><input type="text" id="eReturnNote" maxlength="100" placeholder="기타면 꼭 적어 주세요"></div>
+    </div>
+    <div style="margin-top:12px"><label class="f" for="eMemo">💊 담당교사 참고사항 (약·알레르기·특이사항)</label><textarea id="eMemo" maxlength="500"></textarea></div>
+    <div id="editMsg" class="msg-err"></div>
+    <div class="edit-actions">
+      <button type="submit" class="btn" id="editSave">저장</button>
+      <button type="button" class="btn line" id="editClose">닫기</button>
+      <button type="button" class="btn danger" id="editCancelReg">접수 취소</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 (function () {
   "use strict";
 
-  const STORE_KEY = "kidsCamp.entries.v1";
-  const PW_KEY = "kidsCamp.adminPwHash.v1";
-  const SESSION_KEY = "kidsCamp.adminOk";
 
   const GRADE_LABEL = {
     K5: "유치부 5세", K6: "유치부 6세", K7: "유치부 7세",
-    E1: "초등 1학년", E2: "초등 2학년", E3: "초등 3학년",
-    E4: "초등 4학년", E5: "초등 5학년", E6: "초등 6학년"
+    E1: "초등 1학년", E2: "초등 2학년"
   };
   const GRADE_ORDER = Object.keys(GRADE_LABEL);
   const PHONE_RE = /^010-?\d{4}-?\d{4}$/;
@@ -516,20 +583,15 @@
   const DIVISIONS = [
     { id: "all", label: "전체", grades: null },
     { id: "kinder", label: "유치부 (5·6·7세)", grades: ["K5", "K6", "K7"], site: "거창" },
-    { id: "e12", label: "초등 1·2학년", grades: ["E1", "E2"], site: "거창" },
-    { id: "e34", label: "초등 3·4학년", grades: ["E3", "E4"], site: "수성" },
-    { id: "e56", label: "초등 5·6학년", grades: ["E5", "E6"], site: "수성" }
+    { id: "e12", label: "초등 1·2학년", grades: ["E1", "E2"], site: "거창", splitGender: true } // 남자반·여자반 따로
   ];
   let curDiv = "all";
 
   // 학년별 캠프 장소 · 귀가 방법
   const SITE_GEOCHANG = "기쁜소식거창교회";
-  const SITE_SUSEONG = "기쁜소식대구수성교회";
   const RETURN_PLACE = "기쁜소식대덕교회";
   function campSiteOf(grade) {
-    if (["K5", "K6", "K7", "E1", "E2"].includes(grade)) return SITE_GEOCHANG;
-    if (["E3", "E4", "E5", "E6"].includes(grade)) return SITE_SUSEONG;
-    return "";
+    return GRADE_LABEL[grade] ? SITE_GEOCHANG : "";
   }
   function goText(x) {
     const note = x.goNote ? " · " + x.goNote : "";
@@ -566,19 +628,42 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2);
   }
 
-  // ---------- 저장소 ----------
-  function loadEntries() {
+  // ---------- 서버와 주고받기 ----------
+  // 결과: { status, ok, data, network }  · network=true 이면 서버 응답을 받지 못한 것
+  async function api(method, url, body) {
+    let res;
     try {
-      const raw = localStorage.getItem(STORE_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) { return null; }
+      res = await fetch(url, {
+        method, credentials: "same-origin", cache: "no-store",
+        headers: body ? { "content-type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) {
+      return { status: 0, ok: false, data: {}, network: true };
+    }
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* 빈 응답 */ }
+    return { status: res.status, ok: res.ok && data.ok === true, data, network: false };
   }
-  function saveEntries(arr) {
-    localStorage.setItem(STORE_KEY, JSON.stringify(arr));
-    // 저장 후 다시 읽어서 실제로 들어갔는지 확인
-    const check = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
-    return check.length === arr.length;
+  const apiMsg = (r, fallback) => r.network
+    ? "인터넷 연결이 끊겼거나 서버에 닿지 않았어요."
+    : (r.data && r.data.message) || (r.data && r.data.errors && Object.values(r.data.errors).join(" ")) || fallback;
+
+  // 관리자 화면용 자료 (서버에서 불러와 보관)
+  let adminOk = false;
+  let entriesCache = [], cancelledCache = [], clsCache = {};
+  function loadEntries() { return entriesCache; }
+  async function refreshAdmin() {
+    const [e, c] = await Promise.all([api("GET", "/api/admin/entries"), api("GET", "/api/admin/classes")]);
+    if (e.status === 401 || c.status === 401) { adminOk = false; openAdmin(); return; }
+    if (!e.ok || !c.ok) {
+      $("adminList").innerHTML = "<p class='empty'>명단을 불러오지 못했어요. " + esc(apiMsg(e.ok ? c : e, "")) + "</p>";
+      return;
+    }
+    entriesCache = e.data.entries.filter((x) => x.status === "active");
+    cancelledCache = e.data.entries.filter((x) => x.status !== "active");
+    clsCache = c.data.classes || {};
+    renderAdmin();
   }
 
   // ---------- 탭 ----------
@@ -608,7 +693,7 @@
   $("grade").addEventListener("change", updateSite);
 
   // 학년을 고르면 나이를 자동으로 채움 (유치부 표기와 같은 세는 나이 기준 · 다르면 직접 고칠 수 있음)
-  const GRADE_AGE = { K5: 5, K6: 6, K7: 7, E1: 8, E2: 9, E3: 10, E4: 11, E5: 12, E6: 13 };
+  const GRADE_AGE = { K5: 5, K6: 6, K7: 7, E1: 8, E2: 9 };
   $("grade").addEventListener("change", () => {
     const a = GRADE_AGE[$("grade").value];
     if (!a) return;
@@ -658,7 +743,7 @@
     if (!data.childName) err("childName", "어린이 이름을 적어 주세요.");
     if (!data.grade) err("grade", "학년을 선택해 주세요.");
     const ageNum = Number(data.age);
-    if (!data.age || !Number.isInteger(ageNum) || ageNum < 4 || ageNum > 14) err("age", "나이는 4~14 사이 숫자로 적어 주세요.");
+    if (!data.age || !Number.isInteger(ageNum) || ageNum < 4 || ageNum > 10) err("age", "나이는 4~10 사이 숫자로 적어 주세요.");
     if (!data.gender) err("genderRow", "성별을 선택해 주세요.");
     if (!PHONE_RE.test(data.parentPhone)) err("parentPhone", "부모님 연락처를 010-0000-0000 형식으로 적어 주세요.");
     if (data.childPhone && !PHONE_RE.test(data.childPhone)) err("childPhone", "본인 연락처는 010-0000-0000 형식이거나 비워 두세요.");
@@ -731,7 +816,7 @@
     g.beginPath(); g.moveTo(W - STUB, 30); g.lineTo(W - STUB, H - 30); g.stroke(); g.setLineDash([]);
 
     // 머리띠
-    text("⛺ 어린이 캠프 접수완료 티켓", 40, 60, 34, "#fff", "bold", 560);
+    text("❄️ 제57회 겨울키즈캠프 접수완료 티켓", 40, 60, 34, "#fff", "bold", 560);
     text("CAMP TICKET", W - STUB - 30, 58, 22, "#d6e4ff", "bold", 220, "right");
     text("접수완료", W - STUB / 2, 60, 30, "#fff", "bold", STUB - 40, "center");
 
@@ -762,17 +847,18 @@
     g.beginPath(); g.moveTo(40, 410); g.lineTo(W - STUB - 40, 410); g.stroke();
     text("부모님 연락처", 40, 448, 16, "#667085");
     text(maskPhone(x.parentPhone), 40, 480, 24, "#1f2633", "bold");
-    text("접수일시", 330, 448, 16, "#667085");
-    text(new Date(x.createdAt).toLocaleString("ko-KR"), 330, 480, 22, "#1f2633", "bold", 400);
+    text("접수일시", 300, 448, 16, "#667085");
+    text(new Date(x.createdAt).toLocaleString("ko-KR"), 300, 480, 22, "#1f2633", "bold", 340);
+    if (x.editCode) {
+      text("수정 코드 (고칠 때 필요)", 670, 448, 16, "#667085", "normal", 200);
+      text(x.editCode, 670, 482, 28, "#b4400a", "bold", 200);
+    }
     text(x.memo ? "⚠ 담당교사 참고사항 있음" : "", 40, 530, 18, "#b4400a", "bold");
-    text("교육용 연습 티켓", W - STUB - 40, 530, 14, "#98a2b3", "normal", 200, "right");
 
     // 오른쪽 떼는 부분: 접수번호 + 바코드 모양
     const sx = W - STUB / 2;
-    text("접수번호", sx, 140, 18, "#475467", "normal", 0, "center");
-    const parts = String(x.no).split("-");
-    text(parts.slice(0, 2).join("-"), sx, 180, 24, "#1f2633", "bold", STUB - 40, "center");
-    text(parts[2] || "", sx, 240, 56, "#2f6fde", "bold", STUB - 40, "center");
+    text("접수번호", sx, 150, 20, "#475467", "normal", 0, "center");
+    text(String(x.no), sx, 236, 72, "#2f6fde", "bold", STUB - 40, "center");
     // 접수번호로 만든 막대 무늬 (장식용 · 스캔용 바코드 아님)
     let seed = 0; for (const ch of String(x.no)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     let bx = W - STUB + 40; g.fillStyle = "#1f2633";
@@ -819,7 +905,7 @@
       if (!ticketBlob) throw new Error("not-ready");
       const file = new File([ticketBlob], ticketName, { type: "image/png" });
       if (!(navigator.canShare && navigator.canShare({ files: [file] }))) throw new Error("no-share");
-      await navigator.share({ files: [file], title: "어린이 캠프 접수완료 티켓" });
+      await navigator.share({ files: [file], title: "겨울키즈캠프 접수완료 티켓" });
       msg.textContent = "공유 창을 열었어요. 카카오톡을 골라 부모님·아이에게 보내 주세요.";
     } catch (e) {
       if (e && e.name === "AbortError") { msg.textContent = "공유를 취소했어요."; return; }
@@ -926,7 +1012,7 @@
     $("doneActions").classList.toggle("hidden", !done);
   }
 
-  $("campForm").addEventListener("submit", (e) => {
+  $("campForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (step < STEP_COUNT) { nextStep(); return; } // 앞 단계에서 Enter를 누르면 '다음'으로
     const { errs, data } = validate();
@@ -943,53 +1029,44 @@
 
     const btn = $("submitBtn");
     btn.disabled = true;
-    try {
-      const entries = loadEntries();
-      if (entries === null) throw new Error("저장된 자료를 읽지 못했어요.");
+    btn.textContent = "⏳ 보내는 중…";
+    // 같은 요청키로 다시 보내면 서버가 새로 만들지 않고 처음 접수를 돌려줌 (중복 방지)
+    const r = await api("POST", "/api/register", Object.assign({}, data, { requestKey: $("requestKey").value }));
+    btn.disabled = false;
+    btn.textContent = "🎒 접수하기";
 
-      // 같은 요청키로 다시 누르면 새로 저장하지 않고 처음 접수번호를 보여 줌
-      const key = $("requestKey").value;
-      const dup = entries.find((x) => x.requestKey === key);
-      if (dup) {
-        showResult(true, "이미 접수된 신청이에요. 접수번호 <strong class='no'>" + esc(dup.no) + "</strong>");
-        formDone(true);
-        showTicket(dup);
-        return;
-      }
-
-      const now = new Date();
-      const ymd = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
-      const seq = entries.length + 1;
-      const entry = Object.assign({}, data, {
-        no: "CAMP-" + ymd + "-" + String(seq).padStart(4, "0"),
-        requestKey: key,
-        createdAt: now.toISOString()
-      });
-      delete entry.consent;
-      entry.consentAt = now.toISOString();
-
-      entries.push(entry);
-      const ok = saveEntries(entries);
-      if (!ok) throw new Error("저장 확인에 실패했어요.");
-
+    if (r.ok && (r.status === 201 || r.status === 200) && r.data.entry) {
+      const entry = r.data.entry;
       showResult(true,
-        "<b>접수 완료</b> (이 브라우저에 저장됨)<br>접수번호 <strong class='no'>" + esc(entry.no) + "</strong><br>" +
+        "<b>접수 완료</b>" + (r.data.duplicate ? " (이미 접수된 신청이에요)" : "") + "<br>접수번호 <strong class='no'>" + esc(entry.no) + "</strong><br>" +
+        "수정 코드 <strong class='no'>" + esc(entry.editCode) + "</strong> <small>(나중에 내용을 고칠 때 필요해요 · 티켓에도 적혀 있어요)</small><br>" +
         esc(entry.childName) + " · " + esc(GRADE_LABEL[entry.grade]) + " · " + esc(entry.church) + "<br>" +
         "캠프 장소: <b>" + esc(entry.campSite) + "</b><br>갈 때: <b>" + esc(goText(entry)) + "</b><br>귀가 방법: <b>" + esc(returnText(entry)) + "</b>");
       formDone(true);
       showTicket(entry);
-    } catch (ex) {
-      showResult(false, "<b>접수되지 않았어요.</b> 저장 중 문제가 생겼어요(" + esc(ex.message) + "). 잠시 뒤 다시 [접수하기]를 눌러 주세요.");
-    } finally {
-      btn.disabled = false;
+      return;
     }
+    if (r.network || r.status >= 500) {
+      // 저장됐는지 알 수 없음 → 같은 요청키를 그대로 두고 다시 누르게 함
+      showResult(false, "<b>접수 결과를 확인하지 못했어요.</b> " + esc(apiMsg(r, "서버에서 문제가 생겼어요.")) +
+        "<br>잠시 뒤 <b>[접수하기]를 다시 눌러 주세요</b>. 이미 저장됐다면 같은 접수번호가 다시 나와요(두 번 접수되지 않아요).");
+      return;
+    }
+    // 서버가 입력 내용을 거절함
+    if (r.data && r.data.errors) {
+      const map = { gender: "genderRow", goMethod: "goRow", returnMethod: "returnRow" };
+      Object.keys(r.data.errors).forEach((k) => { const el = $(map[k] || k); if (el) markError(el, r.data.errors[k]); });
+      const badStep = [...document.querySelectorAll(".step")].find((s) => s.querySelector(".bad"));
+      if (badStep && Number(badStep.dataset.step) !== step) goStep(Number(badStep.dataset.step));
+    }
+    showResult(false, "<b>접수되지 않았어요.</b> " + esc(apiMsg(r, "입력 내용을 확인해 주세요.")));
   });
 
   $("resetBtn").addEventListener("click", () => {
     $("campForm").reset();
     clearErrors();
     $("memoCount").textContent = "0";
-    $("ageHint").textContent = "학년을 고르면 자동으로 채워져요 · 4~14세";
+    $("ageHint").textContent = "학년을 고르면 자동으로 채워져요 · 4~10세";
     updateSite();
     hideTicket();
     $("requestKey").value = newKey();
@@ -1000,75 +1077,188 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  // ---------- 관리자 ----------
-  async function sha256(text) {
-    if (!(window.crypto && crypto.subtle)) throw new Error("이 브라우저는 비밀번호 확인 기능을 지원하지 않아요.");
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kidsCamp:" + text));
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  function openAdmin() {
-    const loggedIn = sessionStorage.getItem(SESSION_KEY) === "1";
-    $("adminLogin").classList.toggle("hidden", loggedIn);
-    $("adminPanel").classList.toggle("hidden", !loggedIn);
-    if (loggedIn) { renderAdmin(); return; }
-
-    const hasPw = !!localStorage.getItem(PW_KEY);
-    $("loginTitle").textContent = hasPw ? "관리자 로그인" : "관리자 비밀번호 만들기";
-    $("loginSub").textContent = hasPw ? "관리자 비밀번호를 입력하세요." : "처음 사용하시네요. 관리자 비밀번호(4자 이상)를 정해 주세요.";
-    $("pw2Box").classList.toggle("hidden", hasPw);
-    $("loginBtn").textContent = hasPw ? "로그인" : "비밀번호 정하기";
+  // ---------- 관리자 (서버 로그인) ----------
+  let adminChecked = false;
+  async function openAdmin() {
+    if (!adminOk && !adminChecked) { // 이미 로그인된 쿠키가 있는지 한 번 확인
+      adminChecked = true;
+      const r = await api("GET", "/api/admin/me");
+      adminOk = r.ok;
+    }
+    $("adminLogin").classList.toggle("hidden", adminOk);
+    $("adminPanel").classList.toggle("hidden", !adminOk);
+    if (adminOk) { refreshAdmin(); return; }
     $("loginMsg").textContent = "";
-    $("adminPw").value = ""; $("adminPw2").value = "";
+    $("adminPw").value = "";
   }
 
-  let failCount = 0, lockUntil = 0;
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = $("loginMsg");
     msg.textContent = "";
-    if (Date.now() < lockUntil) {
-      msg.textContent = "여러 번 틀려서 잠시 잠겼어요. " + Math.ceil((lockUntil - Date.now()) / 1000) + "초 뒤 다시 해 주세요.";
-      return;
-    }
-    const pw = $("adminPw").value;
-    try {
-      const saved = localStorage.getItem(PW_KEY);
-      if (!saved) {
-        if (pw.length < 4) { msg.textContent = "비밀번호는 4자 이상으로 정해 주세요."; return; }
-        if (pw !== $("adminPw2").value) { msg.textContent = "두 비밀번호가 달라요."; return; }
-        localStorage.setItem(PW_KEY, await sha256(pw));
-      } else if ((await sha256(pw)) !== saved) {
-        failCount++;
-        if (failCount >= 5) { lockUntil = Date.now() + 30000; failCount = 0; }
-        msg.textContent = "비밀번호가 맞지 않아요.";
-        return;
-      }
-      failCount = 0;
-      sessionStorage.setItem(SESSION_KEY, "1");
-      openAdmin();
-    } catch (ex) {
-      msg.textContent = ex.message;
-    }
+    $("loginBtn").disabled = true;
+    const r = await api("POST", "/api/admin/login", { password: $("adminPw").value });
+    $("loginBtn").disabled = false;
+    $("adminPw").value = "";
+    if (!r.ok) { msg.textContent = apiMsg(r, "로그인하지 못했어요."); return; }
+    adminOk = true;
+    openAdmin();
   });
 
-  $("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem(SESSION_KEY); openAdmin(); });
+  $("logoutBtn").addEventListener("click", async () => {
+    await api("POST", "/api/admin/logout");
+    adminOk = false; entriesCache = []; cancelledCache = []; clsCache = {};
+    $("adminList").innerHTML = ""; $("cancelledBox").innerHTML = "";
+    openAdmin();
+  });
+
+  // ---------- 접수 내용 고치기 창 (부모님 · 관리자 같이 씀) ----------
+  // edit = { mode: "parent" | "admin", no, code }
+  let edit = null;
+  (function initEditForm() {
+    GRADE_ORDER.forEach((g) => $("eGrade").insertAdjacentHTML("beforeend", "<option value='" + g + "'>" + GRADE_LABEL[g] + "</option>"));
+    Array.from($("region").options).slice(1).forEach((o) => $("eRegion").insertAdjacentHTML("beforeend", "<option>" + esc(o.value) + "</option>"));
+    $("eGrade").addEventListener("change", () => { const a = GRADE_AGE[$("eGrade").value]; if (a) $("eAge").value = a; });
+  })();
+  const EDIT_FIELDS = { childName: "eChildName", grade: "eGrade", age: "eAge", gender: "eGender", region: "eRegion", church: "eChurch",
+    parentPhone: "eParentPhone", childPhone: "eChildPhone", goMethod: "eGoMethod", goNote: "eGoNote",
+    returnMethod: "eReturnMethod", returnNote: "eReturnNote", memo: "eMemo" };
+
+  function openEdit(x, mode, code) {
+    edit = { mode, no: x.no, code: code || "" };
+    Object.keys(EDIT_FIELDS).forEach((k) => { $(EDIT_FIELDS[k]).value = x[k] == null ? "" : x[k]; });
+    $("editTitle").textContent = mode === "admin" ? "접수 내용 수정 (관리자)" : "내 접수 수정";
+    $("editSub").textContent = "접수번호 " + x.no + " · " + x.childName +
+      (x.updatedAt && x.updatedAt !== x.createdAt ? " · 마지막 수정 " + new Date(x.updatedAt).toLocaleString("ko-KR") + (x.updatedBy === "admin" ? " (관리자)" : " (부모님)") : "");
+    $("editMsg").textContent = "";
+    $("editDlg").showModal();
+  }
+  function closeEdit() { $("editDlg").close(); edit = null; }
+  $("editClose").addEventListener("click", closeEdit);
+
+  $("editForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!edit) return;
+    const body = {};
+    Object.keys(EDIT_FIELDS).forEach((k) => { body[k] = $(EDIT_FIELDS[k]).value.trim(); });
+    body.age = Number(body.age);
+    $("editSave").disabled = true;
+    const r = edit.mode === "admin"
+      ? await api("PUT", "/api/admin/entries/" + encodeURIComponent(edit.no), body)
+      : await api("POST", "/api/my", Object.assign(body, { action: "update", no: edit.no, code: edit.code }));
+    $("editSave").disabled = false;
+    if (!r.ok) { $("editMsg").textContent = apiMsg(r, "저장하지 못했어요."); return; }
+    const mode = edit.mode;
+    closeEdit();
+    if (mode === "admin") { refreshAdmin(); return; }
+    // 부모님: 고친 내용으로 새 티켓을 보여 줌
+    const x = r.data.entry;
+    showResult(true, "<b>수정 완료</b><br>접수번호 <strong class='no'>" + esc(x.no) + "</strong> · " + esc(x.childName) +
+      "<br>갈 때: <b>" + esc(goText(x)) + "</b><br>귀가 방법: <b>" + esc(returnText(x)) + "</b><br>아래 새 티켓을 다시 저장해 주세요.");
+    formDone(true);
+    showTicket(x);
+  });
+
+  $("editCancelReg").addEventListener("click", async () => {
+    if (!edit) return;
+    const name = $("eChildName").value;
+    if (!confirm(name + " 어린이의 캠프 접수를 취소할까요?" + (edit.mode === "admin" ? "\n(명단 아래 '취소된 접수'로 옮겨지고, 되살릴 수 있어요)" : "\n다시 참가하려면 문의 번호로 연락해야 해요."))) return;
+    const r = edit.mode === "admin"
+      ? await api("POST", "/api/admin/entries/" + encodeURIComponent(edit.no), { action: "cancel" })
+      : await api("POST", "/api/my", { action: "cancel", no: edit.no, code: edit.code });
+    if (!r.ok) { $("editMsg").textContent = apiMsg(r, "취소하지 못했어요."); return; }
+    const mode = edit.mode, no = edit.no;
+    closeEdit();
+    if (mode === "admin") { refreshAdmin(); return; }
+    $("myBox").classList.add("hidden");
+    hideTicket();
+    showResult(true, "<b>접수가 취소됐어요.</b> 접수번호 " + esc(no));
+    formDone(true);
+  });
+
+  // ---------- 부모님: 내 접수 불러오기 ----------
+  $("myOpenBtn").addEventListener("click", () => {
+    $("myBox").classList.toggle("hidden");
+    if (!$("myBox").classList.contains("hidden")) $("myNo").focus();
+  });
+  async function findMine() {
+    const no = $("myNo").value.trim().toUpperCase(), code = $("myCode").value.trim().toUpperCase();
+    $("myMsg").textContent = "";
+    if (!no || !code) { $("myMsg").textContent = "접수번호와 수정 코드를 모두 넣어 주세요."; return; }
+    $("myFindBtn").disabled = true;
+    const r = await api("POST", "/api/my", { action: "get", no, code });
+    $("myFindBtn").disabled = false;
+    if (!r.ok) { $("myMsg").textContent = apiMsg(r, "불러오지 못했어요."); return; }
+    openEdit(r.data.entry, "parent", code);
+  }
+  $("myFindBtn").addEventListener("click", findMine);
+  $("myCode").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findMine(); } });
 
   // 필터 옵션
   (function initFilters() {
-    for (let a = 4; a <= 14; a++) $("fAge").insertAdjacentHTML("beforeend", "<option value='" + a + "'>" + a + "세</option>");
+    for (let a = 4; a <= 10; a++) $("fAge").insertAdjacentHTML("beforeend", "<option value='" + a + "'>" + a + "세</option>");
     GRADE_ORDER.forEach((g) => $("fGrade").insertAdjacentHTML("beforeend", "<option value='" + g + "'>" + GRADE_LABEL[g] + "</option>"));
     Array.from($("region").options).slice(1).forEach((o) => $("fRegion").insertAdjacentHTML("beforeend", "<option>" + esc(o.value) + "</option>"));
-    ["fAge", "fGrade", "fRegion", "fGo", "fReturn", "fMemo"].forEach((id) => $(id).addEventListener("change", renderAdmin));
+    ["fAge", "fGrade", "fRegion", "fGo", "fReturn", "fMemo", "fEdited"].forEach((id) => $(id).addEventListener("change", renderAdmin));
     $("fText").addEventListener("input", renderAdmin);
   })();
 
+  // ---------- 수정 표시 ----------
+  // 부모님이 고친 내용 중 담당교사가 아직 [확인했어요]를 누르지 않은 것 → 빨간 '수정됨'
+  // 관리자가 고친 것 · 이미 확인한 것 → 회색 '수정 이력' (마우스를 올리면 기록이 보여요)
+  const FIELD_LABEL = { childName: "이름", grade: "학년", age: "나이", gender: "성별", region: "지역", church: "교회",
+    parentPhone: "부모님 연락처", childPhone: "본인 연락처", goMethod: "갈 때 이동", goNote: "갈 때 메모",
+    returnMethod: "귀가 방법", returnNote: "귀가 메모", memo: "담당교사 참고사항", status: "접수 상태" };
+  const VAL_TEXT = {
+    goMethod: { bus: "대덕교회 단체 버스", parent: "부모님이 캠프 장소로", other: "기타" },
+    returnMethod: { daedeok: "대덕교회에서 만남", site: "캠프 장소에서 데려감", other: "기타" },
+    status: { active: "접수", cancelled: "취소" }
+  };
+  function fmtVal(f, v) {
+    if (v === "" || v == null) return "(없음)";
+    if (f === "grade") return GRADE_LABEL[v] || v;
+    if (f === "age") return v + "세";
+    return (VAL_TEXT[f] && VAL_TEXT[f][v]) || String(v);
+  }
+  const whoText = (by) => by === "admin" ? "관리자" : "부모님";
+  const uncheckedEdits = (x) => (x.history || []).filter((h) => h.by === "parent" && (!x.checkedAt || h.at > x.checkedAt));
+  const historyTitle = (x) => (x.history || []).map((h) => new Date(h.at).toLocaleString("ko-KR") + " " + whoText(h.by) + ": " +
+    h.changes.map((c) => FIELD_LABEL[c.f] + " " + fmtVal(c.f, c.from) + " → " + fmtVal(c.f, c.to)).join(", ")).join("\n");
+  function editTag(x) {
+    if (uncheckedEdits(x).length) return "<span class='tag-edit' title='" + esc(historyTitle(x)) + "'>✏️ 수정됨</span>";
+    if ((x.history || []).length) return "<span class='tag-edit-old' title='" + esc(historyTitle(x)) + "'>수정 이력</span>";
+    return "";
+  }
+  // 확인 안 한 수정을 칸별로 묶어 '처음 값 → 지금 값'으로 보여 줌
+  function editDetail(x) {
+    const list = uncheckedEdits(x);
+    if (!list.length) return "";
+    const first = {}, last = {};
+    list.slice().reverse().forEach((h) => h.changes.forEach((c) => { if (!(c.f in first)) first[c.f] = c.from; last[c.f] = c.to; }));
+    // '지금 값'은 현재 접수 내용으로 (그 뒤 관리자가 고치거나 되살린 것까지 반영) · 결국 같아진 칸은 빼요
+    Object.keys(last).forEach((f) => { if (f in x) last[f] = x[f]; if (String(first[f] ?? "") === String(last[f] ?? "")) delete last[f]; });
+    if (!Object.keys(last).length) return "✏️ 부모님이 고쳤지만 지금은 처음과 같아요 <button type='button' class='btn mini' data-check='" + esc(x.no) + "'>확인했어요</button>";
+    const chg = Object.keys(last).map((f) => "<span class='chg'><b>" + esc(FIELD_LABEL[f] || f) + "</b>: <s>" + esc(fmtVal(f, first[f])) + "</s> → <b>" + esc(fmtVal(f, last[f])) + "</b></span>").join("");
+    return "✏️ <b>부모님이 수정</b> (" + esc(new Date(list[0].at).toLocaleString("ko-KR")) + (list.length > 1 ? " · " + list.length + "번" : "") + ") " + chg +
+      "<button type='button' class='btn mini' data-check='" + esc(x.no) + "'>확인했어요</button>";
+  }
+  function bindCheckButtons(root) {
+    root.querySelectorAll("button[data-check]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        const r = await api("POST", "/api/admin/entries/" + encodeURIComponent(b.dataset.check), { action: "check" });
+        if (!r.ok) { b.disabled = false; alert(apiMsg(r, "확인 표시를 저장하지 못했어요.")); return; }
+        refreshAdmin();
+      }));
+  }
+
   function filtered(all) {
     const fa = $("fAge").value, fg = $("fGrade").value, fr = $("fRegion").value;
-    const ft = $("fText").value.trim().toLowerCase(), fm = $("fMemo").checked;
+    const ft = $("fText").value.trim().toLowerCase(), fm = $("fMemo").checked, fe = $("fEdited").checked;
     const fRet = $("fReturn").value, fGo = $("fGo").value;
     return all.filter((x) =>
       inDiv(x, curDiv) &&
+      (!fe || uncheckedEdits(x).length) &&
       (!fGo || (fGo === "none" ? !x.goMethod : x.goMethod === fGo)) &&
       (!fRet || (fRet === "none" ? !x.returnMethod : x.returnMethod === fRet)) &&
       (!fa || String(x.age) === fa) &&
@@ -1080,20 +1270,29 @@
   }
 
   function renderAdmin() {
-    if (sessionStorage.getItem(SESSION_KEY) !== "1") return;
+    if (!adminOk) return;
+    renderCancelled();
     const all = loadEntries();
     if (all === null) {
       $("adminList").innerHTML = "<p class='empty'>저장된 자료를 읽지 못했어요.</p>";
       return;
     }
     $("totalCount").textContent = all.length;
+    // 확인 안 한 수정 알림 (누르면 그 아이들만 보기)
+    const editCnt = all.filter((x) => uncheckedEdits(x).length).length;
+    $("editNotice").innerHTML = editCnt ? "· <span class='edit-notice' id='editNoticeBtn'>✏️ 확인 안 한 수정 " + editCnt + "건</span>" : "";
+    if (editCnt) $("editNoticeBtn").addEventListener("click", () => {
+      curDiv = "all"; viewMode = "list"; $("fEdited").checked = true; renderAdmin();
+    });
 
     // 학년 묶음 탭
     $("divTabs").innerHTML = DIVISIONS.map((d) => {
       const n = all.filter((x) => inDiv(x, d.id)).length;
+      const e = all.filter((x) => inDiv(x, d.id) && uncheckedEdits(x).length).length;
       return "<button type='button' role='tab' data-div='" + d.id + "' aria-selected='" + (d.id === curDiv) + "'" +
         (d.id === curDiv ? " class='on'" : "") + ">" + esc(d.label) +
-        (d.site ? " <small>· " + esc(d.site) + "</small>" : "") + "<span class='cnt'>" + n + "</span></button>";
+        (d.site ? " <small>· " + esc(d.site) + "</small>" : "") + "<span class='cnt'>" + n + "</span>" +
+        (e ? "<span class='tag-edit' title='확인 안 한 수정'>✏️" + e + "</span>" : "") + "</button>";
     }).join("");
     $("divTabs").querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {
@@ -1144,10 +1343,10 @@
       return "<div class='age-group'><h3>" + age + "세 · " + rows.length + "명" +
         (memoCnt ? " <span style='color:var(--warn);font-size:14px'>(메모 " + memoCnt + "건)</span>" : "") + "</h3>" +
         "<div class='table-wrap'><table><thead><tr>" +
-        "<th>접수번호</th><th>이름</th><th>학년</th><th>반</th><th>성별</th><th>지역</th><th>교회</th><th>캠프 장소</th><th>갈 때 이동</th><th>귀가 방법</th><th>부모님 연락처</th><th>본인 연락처</th><th>메모(약·알레르기·특이사항)</th><th>접수일시</th>" +
+        "<th>접수번호</th><th>이름</th><th>학년</th><th>반</th><th>성별</th><th>지역</th><th>교회</th><th>캠프 장소</th><th>갈 때 이동</th><th>귀가 방법</th><th>부모님 연락처</th><th>본인 연락처</th><th>메모(약·알레르기·특이사항)</th><th>접수일시</th><th>관리</th>" +
         "</tr></thead><tbody>" +
-        rows.map((x) => "<tr class='" + (x.memo ? "has-memo" : "") + "'>" +
-          "<td>" + esc(x.no) + "</td><td>" + esc(x.childName) + "</td><td>" + esc(GRADE_LABEL[x.grade] || x.grade) + "</td>" +
+        rows.map((x) => "<tr class='" + (x.memo ? "has-memo" : "") + (uncheckedEdits(x).length ? " edited" : "") + "'>" +
+          "<td>" + esc(x.no) + "</td><td>" + esc(x.childName) + editTag(x) + "</td><td>" + esc(GRADE_LABEL[x.grade] || x.grade) + "</td>" +
           "<td>" + esc(cmap[x.no] || "미편성") + "</td>" +
           "<td>" + esc(x.gender) + "</td><td>" + esc(x.region) + "</td><td>" + esc(x.church) + "</td>" +
           "<td>" + esc(x.campSite || campSiteOf(x.grade)) + "</td>" +
@@ -1155,63 +1354,120 @@
           "<td" + (x.returnMethod && x.returnMethod !== "daedeok" ? " class='ret-site'" : "") + ">" + esc(returnText(x)) + "</td>" +
           "<td>" + esc(x.parentPhone) + "</td><td>" + esc(x.childPhone || "-") + "</td>" +
           "<td class='memo'>" + (x.memo ? "⚠ " + esc(x.memo) : "-") + "</td>" +
-          "<td>" + esc(new Date(x.createdAt).toLocaleString("ko-KR")) + "</td></tr>").join("") +
+          "<td>" + esc(new Date(x.createdAt).toLocaleString("ko-KR")) +
+          (x.updatedAt && x.updatedAt !== x.createdAt ? "<br><small>수정 " + esc(new Date(x.updatedAt).toLocaleString("ko-KR")) + (x.updatedBy === "admin" ? "(관리자)" : "(부모님)") + "</small>" : "") + "</td>" +
+          "<td><button type='button' class='btn mini line' data-edit='" + esc(x.no) + "'>수정</button></td></tr>" +
+          (uncheckedEdits(x).length ? "<tr class='edit-detail'><td colspan='15'>" + editDetail(x) + "</td></tr>" : "")).join("") +
         "</tbody></table></div></div>";
     }).join("");
     $("adminList").innerHTML = html;
+    bindCheckButtons($("adminList"));
+    $("adminList").querySelectorAll("button[data-edit]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const x = entriesCache.find((v) => v.no === b.dataset.edit);
+        if (x) openEdit(x, "admin");
+      }));
+  }
+
+  // 취소된 접수 (지우지 않고 아래에 따로 보여 줌 · 되살리기 가능)
+  function renderCancelled() {
+    const box = $("cancelledBox");
+    if (!cancelledCache.length) { box.innerHTML = ""; return; }
+    box.innerHTML = "<div class='cancelled-box'><h3>취소된 접수 " + cancelledCache.length + "건</h3><div class='table-wrap'><table><thead><tr>" +
+      "<th>접수번호</th><th>이름</th><th>학년</th><th>교회</th><th>부모님 연락처</th><th>취소 일시</th><th>관리</th></tr></thead><tbody>" +
+      cancelledCache.map((x) => "<tr><td>" + esc(x.no) + "</td><td>" + esc(x.childName) + "</td><td>" + esc(GRADE_LABEL[x.grade] || x.grade) + "</td>" +
+        "<td>" + esc(x.church) + "</td><td>" + esc(x.parentPhone) + "</td>" +
+        "<td>" + esc(new Date(x.updatedAt).toLocaleString("ko-KR")) + (x.updatedBy === "admin" ? " (관리자)" : " (부모님)") + "</td>" +
+        "<td><button type='button' class='btn mini line' data-restore='" + esc(x.no) + "'>되살리기</button></td></tr>").join("") +
+      "</tbody></table></div></div>";
+    box.querySelectorAll("button[data-restore]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const r = await api("POST", "/api/admin/entries/" + encodeURIComponent(b.dataset.restore), { action: "restore" });
+        if (!r.ok) { alert(apiMsg(r, "되살리지 못했어요.")); return; }
+        refreshAdmin();
+      }));
   }
 
   // ---------- 반 편성 ----------
   // 관리자가 학년 묶음마다 '반 개수'를 먼저 정하면, 그 개수에 맞춰 아이들을 나눠요.
   // 같은 학년 묶음(=같은 캠프 장소·비슷한 학년) 안에서만 반을 나눠요.
-  // 남자·여자를 따로 줄 세운 뒤 반마다 번갈아 넣어서 반별 인원과 남녀 수가 1명 이상 차이 나지 않게 해요.
+  // · 섞어 반(유치부): 남자·여자를 따로 줄 세운 뒤 반마다 번갈아 넣어서
+  //   반별 인원과 남녀 수가 1명 이상 차이 나지 않게 해요.
+  // · 남녀 따로 반(초등 1·2학년): 남자 반 개수·여자 반 개수를 따로 정하고,
+  //   남자는 남자 반끼리, 여자는 여자 반끼리 인원이 1명 이상 차이 나지 않게 나눠요.
   // 줄 세울 때 나이·교회 순으로 정렬해서 같은 교회·같은 나이 아이들이 한 반에 몰리지 않게 퍼뜨려요.
-  const CLS_KEY = "kidsCamp.classes.v1";
   const MAX_CLASSES = 30;
   let viewMode = "list";
   const countDraft = {};
-  const clampCount = (v) => Math.min(MAX_CLASSES, Math.max(1, Math.round(Number(v)) || 1));
+  const clampCount = (v, min) => Math.min(MAX_CLASSES, Math.max(min == null ? 1 : min, Math.round(Number(v)) || 0));
 
-  function loadCls() {
-    try { const o = JSON.parse(localStorage.getItem(CLS_KEY) || "{}"); return o && typeof o === "object" ? o : {}; }
-    catch (e) { return {}; }
-  }
-  function saveCls(o) { localStorage.setItem(CLS_KEY, JSON.stringify(o)); }
+  function loadCls() { return clsCache; } // 서버에 저장된 반 편성
 
   const kidSort = (a, b) => a.age - b.age || a.church.localeCompare(b.church, "ko") || a.childName.localeCompare(b.childName, "ko");
+  const isBoy = (x) => x.gender === "남";
 
-  function buildClasses(kids, count) {
-    const k = clampCount(count);
+  function deal(list, k, start) { // list를 k개 반에 번갈아 넣기
     const groups = Array.from({ length: k }, () => []);
-    const boys = kids.filter((x) => x.gender === "남").sort(kidSort);
-    const girls = kids.filter((x) => x.gender !== "남").sort(kidSort);
-    boys.forEach((x, i) => groups[i % k].push(x.no));
-    const off = boys.length % k; // 남자가 적게 들어간 반부터 여자를 넣어 총인원도 맞춤
-    girls.forEach((x, i) => groups[(off + i) % k].push(x.no));
+    list.forEach((x, i) => groups[(start + i) % k].push(x.no));
     return groups;
   }
 
-  // 저장된 편성이 있으면 그대로 쓰고, 그 뒤에 접수한 아이만 빈자리가 많은 반에 더해요.
+  function buildMixed(kids, count) {
+    const k = clampCount(count, 1);
+    const boys = kids.filter(isBoy).sort(kidSort);
+    const girls = kids.filter((x) => !isBoy(x)).sort(kidSort);
+    const groups = deal(boys, k, 0);
+    const off = boys.length % k; // 남자가 적게 들어간 반부터 여자를 넣어 총인원도 맞춤
+    deal(girls, k, off).forEach((g, i) => groups[i].push(...g));
+    return { groups, genders: groups.map(() => null) };
+  }
+
+  function buildSplit(kids, m, f) {
+    const boyG = m > 0 ? deal(kids.filter(isBoy).sort(kidSort), m, 0) : [];
+    const girlG = f > 0 ? deal(kids.filter((x) => !isBoy(x)).sort(kidSort), f, 0) : [];
+    return { groups: boyG.concat(girlG), genders: boyG.map(() => "남").concat(girlG.map(() => "여")) };
+  }
+
+  function draftOf(div) {
+    const d = countDraft[div.id];
+    if (div.splitGender) return d && typeof d === "object" ? d : { m: 1, f: 1 };
+    return typeof d === "number" ? d : 1;
+  }
+
+  // 저장된 편성이 있으면 그대로 쓰고, 그 뒤에 접수한 아이만 알맞은 반에 더해요.
   function classesFor(div, all) {
     const kids = all.filter((x) => inDiv(x, div.id));
     const byNo = {}; kids.forEach((x) => { byNo[x.no] = x; });
     const saved = loadCls()[div.id];
+    const split = !!div.splitGender;
+    let groups, genders, savedAt = null;
+    const added = {}, unplaced = [];
+
     if (!saved) {
-      const count = countDraft[div.id] || 1;
-      return { saved: false, count, groups: buildClasses(kids, count), added: {}, kids, byNo };
+      const d = draftOf(div);
+      ({ groups, genders } = split ? buildSplit(kids, d.m, d.f) : buildMixed(kids, d));
+      // 남녀 따로 반인데 반이 0개인 성별 아이들은 배정되지 않음
+      if (split) kids.forEach((x) => { if (!groups.some((g) => g.includes(x.no))) unplaced.push(x.no); });
+    } else {
+      savedAt = saved.savedAt;
+      groups = saved.groups.map((g) => g.filter((no) => byNo[no]));
+      genders = saved.genders || groups.map(() => null);
+      const placed = new Set(groups.flat());
+      kids.filter((x) => !placed.has(x.no)).sort(kidSort).forEach((x) => {
+        const sameG = (g) => g.filter((no) => byNo[no].gender === x.gender).length;
+        // 남녀 따로 반이면 같은 성별 반 중에서, 섞어 반이면 같은 성별이 적은 반부터
+        const cand = groups.map((g, i) => i).filter((i) => !genders[i] || genders[i] === x.gender);
+        if (!cand.length) { unplaced.push(x.no); return; }
+        cand.sort((a, b) => sameG(groups[a]) - sameG(groups[b]) || groups[a].length - groups[b].length);
+        groups[cand[0]].push(x.no);
+        added[x.no] = true;
+      });
     }
-    const groups = saved.groups.map((g) => g.filter((no) => byNo[no]));
-    const count = groups.length;
-    const placed = new Set(groups.flat());
-    const added = {};
-    // 저장 뒤 접수한 아이: 같은 성별이 가장 적은 반 → 총인원이 가장 적은 반 순으로 넣어요.
-    kids.filter((x) => !placed.has(x.no)).sort(kidSort).forEach((x) => {
-      const sameG = (g) => g.filter((no) => byNo[no].gender === x.gender).length;
-      const target = groups.slice().sort((a, b) => sameG(a) - sameG(b) || a.length - b.length)[0];
-      target.push(x.no);
-      added[x.no] = true;
-    });
-    return { saved: true, savedAt: saved.savedAt, count, groups, added, kids, byNo };
+    // 반 이름: 섞어 반은 1반·2반…, 남녀 따로 반은 남자 1반·여자 1반…
+    const seen = { 남: 0, 여: 0, mix: 0 };
+    const names = genders.map((g) => g ? (g === "남" ? "남자 " : "여자 ") + (++seen[g]) + "반" : (++seen.mix) + "반");
+    return { saved: !!saved, savedAt, split, groups, genders, names, added, unplaced, kids, byNo,
+      m: genders.filter((g) => g === "남").length, f: genders.filter((g) => g === "여").length };
   }
 
   function classMap(all) {
@@ -1219,7 +1475,7 @@
     DIVISIONS.filter((d) => d.grades).forEach((d) => {
       const c = classesFor(d, all);
       if (!c.saved) return;
-      c.groups.forEach((g, i) => g.forEach((no) => { map[no] = (i + 1) + "반" + (c.added[no] ? "(추가)" : ""); }));
+      c.groups.forEach((g, i) => g.forEach((no) => { map[no] = c.names[i] + (c.added[no] ? "(추가)" : ""); }));
     });
     return map;
   }
@@ -1228,18 +1484,28 @@
     const divs = DIVISIONS.filter((d) => d.grades && (curDiv === "all" || d.id === curDiv));
     $("adminList").innerHTML = divs.map((d) => {
       const c = classesFor(d, all);
-      const head = "<h3>" + esc(d.label) + " · " + esc(d.site) + " — " + c.kids.length + "명 · " + c.groups.length + "개 반</h3>";
+      const head = "<h3>" + esc(d.label) + " · " + esc(d.site) + " — " + c.kids.length + "명 · " + c.groups.length + "개 반" +
+        (c.split ? " <span class='split-tag'>남녀 따로 반</span>" : " <span class='mix-tag'>남녀 섞어 반</span>") + "</h3>";
       const addedCnt = Object.keys(c.added).length;
       const sizes = c.groups.map((g) => g.length);
-      const perClass = c.kids.length
-        ? "<span>· 한 반 " + (Math.min(...sizes) === Math.max(...sizes) ? Math.min(...sizes) : Math.min(...sizes) + "~" + Math.max(...sizes)) + "명</span>"
-        : "<span>· 아직 접수된 아이가 없어요</span>";
-      const ctrl = "<div class='cls-ctrl'>" +
-        "<label>반 개수 <input type='number' min='1' max='" + MAX_CLASSES + "' value='" + c.count + "' data-count='" + d.id + "'" + (c.saved ? " disabled" : "") + "> 개</label>" +
-        perClass +
+      const range = (arr) => !arr.length ? "-" : Math.min(...arr) === Math.max(...arr) ? Math.min(...arr) + "명" : Math.min(...arr) + "~" + Math.max(...arr) + "명";
+      const perClass = !c.kids.length ? "<span>· 아직 접수된 아이가 없어요</span>"
+        : c.split
+          ? "<span>· 남자 반 " + range(sizes.filter((s, i) => c.genders[i] === "남")) + " · 여자 반 " + range(sizes.filter((s, i) => c.genders[i] === "여")) + "</span>"
+          : "<span>· 한 반 " + range(sizes) + "</span>";
+      const dis = c.saved ? " disabled" : "";
+      const countInputs = c.split
+        ? "<label>👦 남자 반 <input type='number' min='0' max='" + MAX_CLASSES + "' value='" + c.m + "' data-count-m='" + d.id + "'" + dis + "> 개</label>" +
+          "<label>👧 여자 반 <input type='number' min='0' max='" + MAX_CLASSES + "' value='" + c.f + "' data-count-f='" + d.id + "'" + dis + "> 개</label>"
+        : "<label>반 개수 <input type='number' min='1' max='" + MAX_CLASSES + "' value='" + c.groups.length + "' data-count='" + d.id + "'" + dis + "> 개</label>";
+      const warn = c.unplaced.length
+        ? "<span style='color:var(--err);font-weight:bold'>· 반이 없어 배정되지 않은 아이 " + c.unplaced.length + "명 (" +
+          esc(c.unplaced.map((no) => c.byNo[no].childName + "·" + c.byNo[no].gender).join(", ")) + ")</span>"
+        : "";
+      const ctrl = "<div class='cls-ctrl'>" + countInputs + perClass + warn +
         (c.saved
           ? "<span class='cls-state saved'>✔ 반 편성 저장됨 (" + esc(new Date(c.savedAt).toLocaleString("ko-KR")) + ")</span>" +
-            (addedCnt ? "<span>· 저장 뒤 접수한 " + addedCnt + "명은 남녀·인원이 적은 반에 자동 추가</span>" : "") +
+            (addedCnt ? "<span>· 저장 뒤 접수한 " + addedCnt + "명은 " + (c.split ? "같은 성별 반 중 인원이 적은 반" : "남녀·인원이 적은 반") + "에 자동 추가</span>" : "") +
             (addedCnt ? "<button type='button' class='btn small' data-save='" + d.id + "'>추가된 아이까지 저장</button>" : "") +
             "<button type='button' class='btn small line' data-reset='" + d.id + "'>다시 나누기 (반 개수 바꾸기)</button>"
           : "<span class='cls-state draft'>미리보기 (아직 저장 안 됨 · 새로 접수하면 반이 바뀔 수 있어요)</span>" +
@@ -1247,41 +1513,60 @@
         "</div>";
       const cards = c.groups.map((g, i) => {
         const kids = g.map((no) => c.byNo[no]);
-        const m = kids.filter((x) => x.gender === "남").length;
-        return "<div class='cls-card'><div class='cls-head'><b>" + esc(d.label.replace(/\s*\(.*\)/, "")) + " " + (i + 1) + "반</b>" +
-          "<span>남 " + m + " · 여 " + (kids.length - m) + " · 총 " + kids.length + "명</span></div>" +
+        const m = kids.filter(isBoy).length;
+        const gcls = c.genders[i] === "남" ? " boys" : c.genders[i] === "여" ? " girls" : "";
+        return "<div class='cls-card" + gcls + "'><div class='cls-head'><b>" + esc(d.label.replace(/\s*\(.*\)/, "")) + " " + esc(c.names[i]) + "</b>" +
+          "<span>" + (c.genders[i] ? "총 " + kids.length + "명" : "남 " + m + " · 여 " + (kids.length - m) + " · 총 " + kids.length + "명") + "</span></div>" +
           (kids.length ? "" : "<p class='hint' style='padding:10px 12px;margin:0'>아직 배정된 아이가 없어요.</p>") + "<ol>" +
-          kids.map((x) => "<li><span class='" + (x.gender === "남" ? "g-m" : "g-f") + "'>" + esc(x.gender) + "</span> " +
-            esc(x.childName) + " <small>(" + x.age + "세 · " + esc(x.church) + ")</small>" +
+          kids.map((x) => "<li><span class='" + (isBoy(x) ? "g-m" : "g-f") + "'>" + esc(x.gender) + "</span> " +
+            esc(x.childName) + (uncheckedEdits(x).length ? "<span class='tag-edit' title='" + esc(historyTitle(x)) + "'>✏️</span>" : "") + " <small>(" + x.age + "세 · " + esc(x.church) + ")</small>" +
             (x.memo ? "<span class='tag-memo' title='" + esc(x.memo) + "'>⚠메모</span>" : "") +
             (c.added[x.no] ? "<span class='tag-new'>추가</span>" : "") + "</li>").join("") +
           "</ol></div>";
       }).join("");
       return "<div class='cls-div'>" + head + ctrl + "<div class='cls-grid'>" + cards + "</div></div>";
-    }).join("") + "<p class='hint' style='margin-top:14px'>※ 학년 묶음마다 반 개수를 먼저 정하면 그 개수에 맞춰 나눠요. 학년 묶음(같은 캠프 장소) 안에서만 나눠요. 반별 인원과 남녀 수는 1명 이상 차이 나지 않게, 같은 교회·같은 나이 아이들은 여러 반에 고르게 퍼지게 나눠요. ⚠메모에 마우스를 올리면 내용이 보여요.</p>";
+    }).join("") + "<p class='hint' style='margin-top:14px'>※ 학년 묶음마다 반 개수를 먼저 정하면 그 개수에 맞춰 나눠요. 학년 묶음(같은 캠프 장소) 안에서만 나눠요. " +
+      "유치부는 남녀를 섞어서 반별 인원과 남녀 수가 1명 이상 차이 나지 않게, 초등 1·2학년은 남자 반·여자 반을 따로 만들어요. " +
+      "같은 교회·같은 나이 아이들은 여러 반에 고르게 퍼지게 나눠요. ⚠메모에 마우스를 올리면 내용이 보여요.</p>";
 
     $("adminList").querySelectorAll("input[data-count]").forEach((inp) =>
       inp.addEventListener("change", () => {
-        countDraft[inp.dataset.count] = clampCount(inp.value);
+        countDraft[inp.dataset.count] = clampCount(inp.value, 1);
+        renderAdmin();
+      }));
+    $("adminList").querySelectorAll("input[data-count-m], input[data-count-f]").forEach((inp) =>
+      inp.addEventListener("change", () => {
+        const id = inp.dataset.countM || inp.dataset.countF;
+        const d = Object.assign({}, draftOf(DIVISIONS.find((v) => v.id === id)));
+        d[inp.dataset.countM ? "m" : "f"] = clampCount(inp.value, 0);
+        countDraft[id] = d;
         renderAdmin();
       }));
     $("adminList").querySelectorAll("button[data-save]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         const d = DIVISIONS.find((v) => v.id === b.dataset.save);
-        const c = classesFor(d, loadEntries() || []);
-        const o = loadCls();
-        o[d.id] = { count: c.groups.length, groups: c.groups, savedAt: new Date().toISOString() };
-        try { saveCls(o); } catch (e) { alert("반 편성을 저장하지 못했어요."); return; }
-        renderAdmin();
+        const c = classesFor(d, loadEntries());
+        if (c.unplaced.length && !confirm("반이 없어 배정되지 않은 아이가 " + c.unplaced.length + "명 있어요. 그래도 저장할까요?")) return;
+        b.disabled = true;
+        const r = await api("PUT", "/api/admin/classes", { division: d.id, data: { groups: c.groups, genders: c.genders } });
+        if (!r.ok) { b.disabled = false; alert("반 편성을 저장하지 못했어요. " + apiMsg(r, "")); return; }
+        refreshAdmin();
       }));
     $("adminList").querySelectorAll("button[data-reset]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         if (!confirm("저장된 반 편성을 풀고 처음부터 다시 나눌까요? (접수 내역은 그대로예요)")) return;
+        const id = b.dataset.reset;
+        const d = DIVISIONS.find((v) => v.id === id);
         const o = loadCls();
-        countDraft[b.dataset.reset] = o[b.dataset.reset] ? o[b.dataset.reset].groups.length : 1; // 반 개수는 그대로 두고 아이만 다시 나눔
-        delete o[b.dataset.reset];
-        saveCls(o);
-        renderAdmin();
+        if (o[id]) { // 반 개수는 그대로 두고 아이만 다시 나눔
+          const g = o[id].genders || [];
+          countDraft[id] = d.splitGender
+            ? { m: g.filter((x) => x === "남").length, f: g.filter((x) => x === "여").length }
+            : o[id].groups.length;
+        }
+        const r = await api("DELETE", "/api/admin/classes?division=" + encodeURIComponent(id));
+        if (!r.ok) { alert("반 편성을 풀지 못했어요. " + apiMsg(r, "")); return; }
+        refreshAdmin();
       }));
   }
 
@@ -1293,7 +1578,7 @@
     const all = loadEntries() || [];
     const list = filtered(all).sort((a, b) => a.age - b.age);
     const cmap = classMap(all);
-    const head = ["접수번호", "연령", "학년", "반", "이름", "성별", "지역", "교회", "캠프장소", "갈때이동", "귀가방법", "부모님연락처", "본인연락처", "메모", "접수일시"];
+    const head = ["접수번호", "연령", "학년", "반", "이름", "성별", "지역", "교회", "캠프장소", "갈때이동", "귀가방법", "부모님연락처", "본인연락처", "메모", "접수일시", "수정 기록"];
     const cell = (v) => {
       let s = String(v == null ? "" : v);
       if (/^[=+\-@]/.test(s)) s = "'" + s; // 엑셀 수식 실행 방지
@@ -1302,7 +1587,8 @@
     const lines = [head.map(cell).join(",")].concat(list.map((x) => [
       x.no, x.age, GRADE_LABEL[x.grade] || x.grade, cmap[x.no] || "미편성", x.childName, x.gender, x.region, x.church,
       x.campSite || campSiteOf(x.grade), goText(x), returnText(x),
-      x.parentPhone, x.childPhone, x.memo, new Date(x.createdAt).toLocaleString("ko-KR")
+      x.parentPhone, x.childPhone, x.memo, new Date(x.createdAt).toLocaleString("ko-KR"),
+      (uncheckedEdits(x).length ? "[확인 안 함] " : "") + historyTitle(x).replace(/\n/g, " / ")
     ].map(cell).join(",")));
     const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -1313,8 +1599,6 @@
   });
   $("printBtn").addEventListener("click", () => window.print());
 
-  // 다른 탭에서 접수되면 관리자 화면 자동 갱신
-  window.addEventListener("storage", (e) => { if (e.key === STORE_KEY) renderAdmin(); });
 
   goStep(1, true);
   show(location.hash === "#admin" ? "admin" : "form");

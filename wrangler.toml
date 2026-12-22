@@ -1,0 +1,15 @@
+# Cloudflare Pages 설정
+name = "kids-camp"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+# 접수대장 D1 · 코드에서는 env.DB 로 씀
+# database_id 는 Cloudflare에서 만든 D1의 번호예요(비밀값 아님).
+[[d1_databases]]
+binding = "DB"
+database_name = "kids-camp-db"
+database_id = "49661c63-db2f-48a5-88b6-46a1dec22bac"
+
+# 관리자 비밀번호는 여기에 쓰지 않아요.
+#  · 배포: Cloudflare Pages 설정 > 변수 및 비밀(secret) ADMIN_PASSWORD
+#  · 내 컴퓨터 시험: .dev.vars 파일 (GitHub에 올리지 않음)

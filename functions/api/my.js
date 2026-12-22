@@ -1,0 +1,67 @@
+// POST /api/my — 부모님이 접수번호 + 수정 코드로 내 접수 보기·고치기·취소
+// body: { action: "get" | "update" | "cancel", no, code, ...고칠 내용 }
+import {
+  json, bad, fail, readJson, validateEntry, toEntry, isExpired,
+  clientIp, tooManyAttempts, recordAttempt, safeEqual, diffEntry, logStmt, normalizeNo,
+} from "../../lib/server.js";
+
+const CODE_RE = /^[A-Z0-9]{6}$/;
+
+export async function onRequestPost({ request, env }) {
+  if (isExpired()) return fail("보관 기간이 지나 접수 내역이 삭제됐어요.", 410);
+  const b = await readJson(request);
+  if (!b) return fail("보낸 내용을 읽을 수 없어요.", 400);
+  const action = b.action;
+  if (!["get", "update", "cancel"].includes(action)) return fail("알 수 없는 요청이에요.", 400);
+
+  const ip = clientIp(request);
+  // 틀린 시도 15분에 10번까지
+  if (await tooManyAttempts(env, "lookup", ip, 10, 15 * 60e3)) {
+    return fail("확인 시도가 너무 많아요. 15분 뒤에 다시 해 주세요.", 429);
+  }
+
+  const no = normalizeNo(b.no);
+  const code = typeof b.code === "string" ? b.code.trim().toUpperCase().replace(/\s/g, "") : "";
+  let row = null;
+  if (no && CODE_RE.test(code)) {
+    row = await env.DB.prepare("SELECT * FROM registrations WHERE no = ?").bind(no).first();
+  }
+  if (!row || !(await safeEqual(row.edit_code, code))) {
+    await recordAttempt(env, "lookup", ip);
+    return fail("접수번호나 수정 코드가 맞지 않아요.", 404);
+  }
+  if (row.status !== "active") return fail("취소된 접수예요. 다시 참가하려면 문의 번호로 연락해 주세요.", 409);
+
+  if (action === "get") return json({ ok: true, entry: toEntry(row) });
+
+  const now = new Date().toISOString();
+  if (action === "cancel") {
+    // 지우지 않고 '취소' 표시만 함 (관리자가 되돌릴 수 있음)
+    await env.DB.batch([
+      env.DB.prepare("UPDATE registrations SET status = 'cancelled', updated_at = ?, updated_by = 'parent' WHERE no = ?").bind(now, no),
+      logStmt(env, no, "parent", [{ f: "status", from: "active", to: "cancelled" }], now),
+    ]);
+    return json({ ok: true, cancelled: true, no });
+  }
+
+  // update (동의는 처음 접수할 때 받음)
+  const v = validateEntry({ ...b, consent: true }, "parent");
+  if (!v.ok) return bad(v.errors);
+  const d = v.data;
+  const same = await env.DB.prepare(
+    "SELECT no FROM registrations WHERE status = 'active' AND child_name = ? AND grade = ? AND parent_phone = ? AND no <> ?"
+  ).bind(d.childName, d.grade, d.parentPhone, no).first();
+  if (same) return fail(`같은 어린이가 이미 다른 번호(${same.no})로 접수돼 있어요.`, 409);
+
+  const changes = diffEntry(row, d);
+  if (!changes.length) return json({ ok: true, unchanged: true, entry: toEntry(row, { withCode: true }) });
+  await env.DB.batch([logStmt(env, no, "parent", changes, now), env.DB.prepare(
+    `UPDATE registrations SET region = ?, church = ?, child_name = ?, grade = ?, age = ?, gender = ?,
+      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, memo = ?,
+      health_consent_at = CASE WHEN ? = 1 THEN COALESCE(health_consent_at, ?) ELSE health_consent_at END,
+      updated_at = ?, updated_by = 'parent' WHERE no = ?`
+  ).bind(d.region, d.church, d.childName, d.grade, d.age, d.gender, d.parentPhone, d.childPhone,
+    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.memo, b.healthConsent === true ? 1 : 0, now, now, no)]);
+  const updated = await env.DB.prepare("SELECT * FROM registrations WHERE no = ?").bind(no).first();
+  return json({ ok: true, entry: toEntry(updated, { withCode: true }) });
+}
