@@ -292,11 +292,9 @@
       <div class="my-entry">
         <button type="button" class="btn small line" id="myOpenBtn">✏️ 이미 접수했나요? 내 접수 수정·취소</button>
         <div id="myBox" class="my-box hidden">
-          <p class="hint">티켓에 적힌 <b>접수번호</b>와 <b>수정 코드</b>(부모님 전화번호 뒤 4자리)를 넣어 주세요.</p>
-          <label class="f" for="myNo">접수번호</label>
-          <input type="text" id="myNo" placeholder="예: W001" autocomplete="off" autocapitalize="characters">
-          <label class="f" for="myPhone4" style="margin-top:10px">수정 코드 (부모님 전화번호 뒤 4자리)</label>
-          <input type="tel" id="myPhone4" placeholder="예: 5678" maxlength="4" inputmode="numeric" autocomplete="off">
+          <p class="hint">티켓에 적힌 <b>수정 코드</b>를 넣어 주세요. 수정 코드는 <b>접수번호-부모님 전화번호 뒤 4자리</b>예요.</p>
+          <label class="f" for="myCode">수정 코드</label>
+          <input type="text" id="myCode" placeholder="예: W004-3882" maxlength="12" autocomplete="off" autocapitalize="characters">
           <div id="myMsg" class="msg-err"></div>
           <button type="button" class="btn" id="myFindBtn" style="margin-top:12px;width:100%">내 접수 불러오기</button>
           <p class="hint">접수번호를 잊었거나 전화번호가 바뀌었으면 문의 번호로 연락해 주세요.</p>
@@ -735,6 +733,13 @@
   let ticketBlob = null, ticketName = "";
 
   const phone4Of = (p) => String(p || "").replace(/\D/g, "").slice(-4);
+  // 수정 코드 = 접수번호-부모님 전화번호 뒤 4자리 (예: W004-3882)
+  const editCodeOf = (x) => x.no + "-" + phone4Of(x.parentPhone);
+  // "w004-3882", "W4 3882", "W0043882" 처럼 적어도 접수번호와 4자리로 나눠요
+  function parseEditCode(v) {
+    const m = String(v || "").toUpperCase().replace(/\s/g, "").match(/^W?-?(\d{1,4})-?(\d{4})$/);
+    return m ? { no: "W" + m[1], phone4: m[2] } : null;
+  }
   function maskPhone(p) {
     const m = String(p || "").match(/^(\d{3})-?\d{4}-?(\d{4})$/);
     return m ? m[1] + "-****-" + m[2] : "-";
@@ -814,8 +819,8 @@
     const sx = W - STUB / 2;
     text("접수번호", sx, 132, 20, "#475467", "normal", 0, "center");
     text(String(x.no), sx, 206, 72, "#2f6fde", "bold", STUB - 40, "center");
-    text("수정 코드 (전화번호 뒤 4자리)", sx, 252, 17, "#475467", "normal", STUB - 30, "center");
-    text(phone4Of(x.parentPhone), sx, 326, 72, "#2f6fde", "bold", STUB - 40, "center");
+    text("수정 코드", sx, 252, 18, "#475467", "normal", STUB - 30, "center");
+    text(editCodeOf(x), sx, 318, 52, "#2f6fde", "bold", STUB - 30, "center");
     // 접수번호로 만든 막대 무늬 (장식용 · 스캔용 바코드 아님)
     let seed = 0; for (const ch of String(x.no)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     let bx = W - STUB + 40; g.fillStyle = "#1f2633";
@@ -992,7 +997,7 @@
       const entry = r.data.entry;
       showResult(true,
         "<b>접수 완료</b>" + (r.data.duplicate ? " (이미 접수된 신청이에요)" : "") + "<br>접수번호 <strong class='no'>" + esc(entry.no) + "</strong><br>" +
-        "수정 코드 <strong class='no'>" + esc(phone4Of(entry.parentPhone)) + "</strong> <small>(부모님 전화번호 뒤 4자리 · 나중에 고칠 때 접수번호와 함께 넣어요)</small><br>" +
+        "수정 코드 <strong class='no'>" + esc(editCodeOf(entry)) + "</strong> <small>(나중에 고칠 때 넣어요 · 접수번호-부모님 전화번호 뒤 4자리)</small><br>" +
         esc(entry.childName) + " · " + esc(GRADE_LABEL[entry.grade]) + " · " + esc(entry.church) + "<br>" +
         "캠프 장소: <b>" + esc(entry.campSite) + "</b><br>귀가 방법: <b>" + esc(returnText(entry)) + "</b>");
       formDone(true);
@@ -1106,7 +1111,7 @@
     if (mode === "admin") { refreshAdmin(); return; }
     // 부모님: 고친 내용으로 새 티켓을 보여 줌
     const x = r.data.entry;
-    showResult(true, "<b>수정 완료</b><br>접수번호 <strong class='no'>" + esc(x.no) + "</strong><br>수정 코드 <strong class='no'>" + esc(phone4Of(x.parentPhone)) + "</strong><br>" + esc(x.childName) +
+    showResult(true, "<b>수정 완료</b><br>접수번호 <strong class='no'>" + esc(x.no) + "</strong><br>수정 코드 <strong class='no'>" + esc(editCodeOf(x)) + "</strong><br>" + esc(x.childName) +
       "<br>귀가 방법: <b>" + esc(returnText(x)) + "</b><br>아래 새 티켓을 다시 저장해 주세요.");
     formDone(true);
     showTicket(x);
@@ -1132,12 +1137,13 @@
   // ---------- 부모님: 내 접수 불러오기 ----------
   $("myOpenBtn").addEventListener("click", () => {
     $("myBox").classList.toggle("hidden");
-    if (!$("myBox").classList.contains("hidden")) $("myNo").focus();
+    if (!$("myBox").classList.contains("hidden")) $("myCode").focus();
   });
   async function findMine() {
-    const no = $("myNo").value.trim().toUpperCase(), code = $("myPhone4").value.replace(/\D/g, "");
+    const p = parseEditCode($("myCode").value);
     $("myMsg").textContent = "";
-    if (!no || code.length !== 4) { $("myMsg").textContent = "접수번호와 전화번호 뒤 4자리를 모두 넣어 주세요."; return; }
+    if (!p) { $("myMsg").textContent = "수정 코드를 W004-3882 처럼 넣어 주세요."; return; }
+    const no = p.no, code = p.phone4;
     $("myFindBtn").disabled = true;
     const r = await api("POST", "/api/my", { action: "get", no, phone4: code });
     $("myFindBtn").disabled = false;
@@ -1145,7 +1151,7 @@
     openEdit(r.data.entry, "parent", code);
   }
   $("myFindBtn").addEventListener("click", findMine);
-  $("myPhone4").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findMine(); } });
+  $("myCode").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findMine(); } });
 
   // 필터 옵션
   (function initFilters() {

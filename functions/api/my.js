@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
   if (!row || !(await safeEqual(String(row.parent_phone).replace(/\D/g, "").slice(-4), phone4))) {
     await recordAttempt(env, "lookup", ip);
     if (no) await recordAttempt(env, "lookup-no", no);
-    return fail("접수번호나 전화번호 뒤 4자리가 맞지 않아요.", 404);
+    return fail("수정 코드가 맞지 않아요. 티켓에 적힌 코드(예: W004-3882)를 확인해 주세요.", 404);
   }
   if (row.status !== "active") return fail("취소된 접수예요. 다시 참가하려면 문의 번호로 연락해 주세요.", 409);
 
