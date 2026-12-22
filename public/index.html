@@ -292,10 +292,10 @@
       <div class="my-entry">
         <button type="button" class="btn small line" id="myOpenBtn">✏️ 이미 접수했나요? 내 접수 수정·취소</button>
         <div id="myBox" class="my-box hidden">
-          <p class="hint">티켓에 적힌 <b>접수번호</b>와, 접수할 때 적은 <b>부모님 전화번호 뒤 4자리</b>를 넣어 주세요.</p>
+          <p class="hint">티켓에 적힌 <b>접수번호</b>와 <b>수정 코드</b>(부모님 전화번호 뒤 4자리)를 넣어 주세요.</p>
           <label class="f" for="myNo">접수번호</label>
           <input type="text" id="myNo" placeholder="예: W001" autocomplete="off" autocapitalize="characters">
-          <label class="f" for="myPhone4" style="margin-top:10px">부모님 전화번호 뒤 4자리</label>
+          <label class="f" for="myPhone4" style="margin-top:10px">수정 코드 (부모님 전화번호 뒤 4자리)</label>
           <input type="tel" id="myPhone4" placeholder="예: 5678" maxlength="4" inputmode="numeric" autocomplete="off">
           <div id="myMsg" class="msg-err"></div>
           <button type="button" class="btn" id="myFindBtn" style="margin-top:12px;width:100%">내 접수 불러오기</button>
@@ -734,6 +734,7 @@
   // ---------- 접수완료 티켓 (기차표 모양) ----------
   let ticketBlob = null, ticketName = "";
 
+  const phone4Of = (p) => String(p || "").replace(/\D/g, "").slice(-4);
   function maskPhone(p) {
     const m = String(p || "").match(/^(\d{3})-?\d{4}-?(\d{4})$/);
     return m ? m[1] + "-****-" + m[2] : "-";
@@ -807,23 +808,23 @@
     text(maskPhone(x.parentPhone), 40, 480, 24, "#1f2633", "bold");
     text("접수일시", 300, 448, 16, "#667085");
     text(new Date(x.createdAt).toLocaleString("ko-KR"), 300, 480, 22, "#1f2633", "bold", 340);
-    text("고칠 때: 접수번호 + 전화번호 뒤 4자리", 670, 448, 15, "#667085", "normal", 200);
     text(x.memo ? "⚠ 담당교사 참고사항 있음" : "", 40, 530, 18, "#b4400a", "bold");
 
     // 오른쪽 떼는 부분: 접수번호 + 바코드 모양
     const sx = W - STUB / 2;
-    text("접수번호", sx, 150, 20, "#475467", "normal", 0, "center");
-    text(String(x.no), sx, 236, 72, "#2f6fde", "bold", STUB - 40, "center");
+    text("접수번호", sx, 132, 20, "#475467", "normal", 0, "center");
+    text(String(x.no), sx, 206, 72, "#2f6fde", "bold", STUB - 40, "center");
+    text("수정 코드 (전화번호 뒤 4자리)", sx, 252, 17, "#475467", "normal", STUB - 30, "center");
+    text(phone4Of(x.parentPhone), sx, 326, 72, "#2f6fde", "bold", STUB - 40, "center");
     // 접수번호로 만든 막대 무늬 (장식용 · 스캔용 바코드 아님)
     let seed = 0; for (const ch of String(x.no)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     let bx = W - STUB + 40; g.fillStyle = "#1f2633";
     while (bx < W - 40) {
       seed = (seed * 1103515245 + 12345) >>> 0;
       const bw = 2 + (seed % 4);
-      g.fillRect(bx, 290, bw, 110);
+      g.fillRect(bx, 362, bw, 56);
       bx += bw + 2 + ((seed >> 8) % 4);
     }
-    text(x.no, sx, 430, 16, "#475467", "normal", STUB - 40, "center");
     text("접수 장소에서", sx, 490, 18, "#475467", "normal", 0, "center");
     text("이 화면을 보여 주세요", sx, 518, 18, "#475467", "bold", 0, "center");
     return c;
@@ -991,7 +992,7 @@
       const entry = r.data.entry;
       showResult(true,
         "<b>접수 완료</b>" + (r.data.duplicate ? " (이미 접수된 신청이에요)" : "") + "<br>접수번호 <strong class='no'>" + esc(entry.no) + "</strong><br>" +
-        "<small>나중에 고칠 때는 [내 접수 수정·취소]에서 접수번호와 부모님 전화번호 뒤 4자리를 넣으면 돼요.</small><br>" +
+        "수정 코드 <strong class='no'>" + esc(phone4Of(entry.parentPhone)) + "</strong> <small>(부모님 전화번호 뒤 4자리 · 나중에 고칠 때 접수번호와 함께 넣어요)</small><br>" +
         esc(entry.childName) + " · " + esc(GRADE_LABEL[entry.grade]) + " · " + esc(entry.church) + "<br>" +
         "캠프 장소: <b>" + esc(entry.campSite) + "</b><br>귀가 방법: <b>" + esc(returnText(entry)) + "</b>");
       formDone(true);
@@ -1105,7 +1106,7 @@
     if (mode === "admin") { refreshAdmin(); return; }
     // 부모님: 고친 내용으로 새 티켓을 보여 줌
     const x = r.data.entry;
-    showResult(true, "<b>수정 완료</b><br>접수번호 <strong class='no'>" + esc(x.no) + "</strong> · " + esc(x.childName) +
+    showResult(true, "<b>수정 완료</b><br>접수번호 <strong class='no'>" + esc(x.no) + "</strong><br>수정 코드 <strong class='no'>" + esc(phone4Of(x.parentPhone)) + "</strong><br>" + esc(x.childName) +
       "<br>귀가 방법: <b>" + esc(returnText(x)) + "</b><br>아래 새 티켓을 다시 저장해 주세요.");
     formDone(true);
     showTicket(x);
