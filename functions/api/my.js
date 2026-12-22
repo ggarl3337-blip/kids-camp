@@ -48,6 +48,8 @@ export async function onRequestPost({ request, env }) {
   const v = validateEntry({ ...b, consent: true }, "parent");
   if (!v.ok) return bad(v.errors);
   const d = v.data;
+  // 수정창에는 갈 때 이동 칸이 없으니 예전 값을 그대로 둠
+  if (!("goMethod" in b)) { d.goMethod = row.go_method; d.goNote = row.go_note; }
   const same = await env.DB.prepare(
     "SELECT no FROM registrations WHERE status = 'active' AND child_name = ? AND grade = ? AND parent_phone = ? AND no <> ?"
   ).bind(d.childName, d.grade, d.parentPhone, no).first();

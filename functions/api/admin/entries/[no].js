@@ -16,6 +16,8 @@ export async function onRequestPut({ request, env, params }) {
   const v = validateEntry(b, "admin");
   if (!v.ok) return bad(v.errors);
   const d = v.data;
+  // 수정창에는 갈 때 이동 칸이 없으니 예전 값을 그대로 둠
+  if (!("goMethod" in b)) { d.goMethod = row.go_method; d.goNote = row.go_note; }
   const changes = diffEntry(row, d);
   if (!changes.length) return json({ ok: true, unchanged: true, entry: toEntry(row) });
   const now = new Date().toISOString();
