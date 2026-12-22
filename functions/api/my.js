@@ -1,11 +1,11 @@
-// POST /api/my — 부모님이 접수번호 + 수정 코드로 내 접수 보기·고치기·취소
-// body: { action: "get" | "update" | "cancel", no, code, ...고칠 내용 }
+// POST /api/my — 부모님이 접수번호 + 부모님 전화번호 뒤 4자리로 내 접수 보기·고치기·취소
+// body: { action: "get" | "update" | "cancel", no, phone4, ...고칠 내용 }
 import {
   json, bad, fail, readJson, validateEntry, toEntry, isExpired,
   clientIp, tooManyAttempts, recordAttempt, safeEqual, diffEntry, logStmt, normalizeNo,
 } from "../../lib/server.js";
 
-const CODE_RE = /^[A-Z0-9]{6}$/;
+const PHONE4_RE = /^\d{4}$/;
 
 export async function onRequestPost({ request, env }) {
   if (isExpired()) return fail("보관 기간이 지나 접수 내역이 삭제됐어요.", 410);
@@ -21,14 +21,19 @@ export async function onRequestPost({ request, env }) {
   }
 
   const no = normalizeNo(b.no);
-  const code = typeof b.code === "string" ? b.code.trim().toUpperCase().replace(/\s/g, "") : "";
+  const phone4 = typeof b.phone4 === "string" ? b.phone4.replace(/\D/g, "") : "";
+  // 한 접수번호에 대해 여러 곳에서 번호를 맞혀 보는 것도 막음 (1시간에 틀린 시도 20번까지)
+  if (no && await tooManyAttempts(env, "lookup-no", no, 20, 3600e3)) {
+    return fail("이 접수번호는 확인 시도가 너무 많아 잠시 막혔어요. 1시간 뒤에 다시 하거나 문의 번호로 연락해 주세요.", 429);
+  }
   let row = null;
-  if (no && CODE_RE.test(code)) {
+  if (no && PHONE4_RE.test(phone4)) {
     row = await env.DB.prepare("SELECT * FROM registrations WHERE no = ?").bind(no).first();
   }
-  if (!row || !(await safeEqual(row.edit_code, code))) {
+  if (!row || !(await safeEqual(String(row.parent_phone).replace(/\D/g, "").slice(-4), phone4))) {
     await recordAttempt(env, "lookup", ip);
-    return fail("접수번호나 수정 코드가 맞지 않아요.", 404);
+    if (no) await recordAttempt(env, "lookup-no", no);
+    return fail("접수번호나 전화번호 뒤 4자리가 맞지 않아요.", 404);
   }
   if (row.status !== "active") return fail("취소된 접수예요. 다시 참가하려면 문의 번호로 연락해 주세요.", 409);
 
@@ -56,7 +61,7 @@ export async function onRequestPost({ request, env }) {
   if (same) return fail(`같은 어린이가 이미 다른 번호(${same.no})로 접수돼 있어요.`, 409);
 
   const changes = diffEntry(row, d);
-  if (!changes.length) return json({ ok: true, unchanged: true, entry: toEntry(row, { withCode: true }) });
+  if (!changes.length) return json({ ok: true, unchanged: true, entry: toEntry(row) });
   await env.DB.batch([logStmt(env, no, "parent", changes, now), env.DB.prepare(
     `UPDATE registrations SET region = ?, church = ?, child_name = ?, grade = ?, age = ?, gender = ?,
       parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, memo = ?,
@@ -65,5 +70,5 @@ export async function onRequestPost({ request, env }) {
   ).bind(d.region, d.church, d.childName, d.grade, d.age, d.gender, d.parentPhone, d.childPhone,
     d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.memo, b.healthConsent === true ? 1 : 0, now, now, no)]);
   const updated = await env.DB.prepare("SELECT * FROM registrations WHERE no = ?").bind(no).first();
-  return json({ ok: true, entry: toEntry(updated, { withCode: true }) });
+  return json({ ok: true, entry: toEntry(updated) });
 }

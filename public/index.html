@@ -292,14 +292,14 @@
       <div class="my-entry">
         <button type="button" class="btn small line" id="myOpenBtn">✏️ 이미 접수했나요? 내 접수 수정·취소</button>
         <div id="myBox" class="my-box hidden">
-          <p class="hint">접수완료 티켓에 적힌 <b>접수번호</b>와 <b>수정 코드</b>를 넣어 주세요.</p>
+          <p class="hint">티켓에 적힌 <b>접수번호</b>와, 접수할 때 적은 <b>부모님 전화번호 뒤 4자리</b>를 넣어 주세요.</p>
           <label class="f" for="myNo">접수번호</label>
           <input type="text" id="myNo" placeholder="예: W001" autocomplete="off" autocapitalize="characters">
-          <label class="f" for="myCode" style="margin-top:10px">수정 코드</label>
-          <input type="text" id="myCode" placeholder="예: K7P3QX" maxlength="6" autocomplete="off" autocapitalize="characters">
+          <label class="f" for="myPhone4" style="margin-top:10px">부모님 전화번호 뒤 4자리</label>
+          <input type="tel" id="myPhone4" placeholder="예: 5678" maxlength="4" inputmode="numeric" autocomplete="off">
           <div id="myMsg" class="msg-err"></div>
           <button type="button" class="btn" id="myFindBtn" style="margin-top:12px;width:100%">내 접수 불러오기</button>
-          <p class="hint">수정 코드를 잃어버렸으면 문의 번호로 연락해 주세요.</p>
+          <p class="hint">접수번호를 잊었거나 전화번호가 바뀌었으면 문의 번호로 연락해 주세요.</p>
         </div>
       </div>
 
@@ -807,10 +807,7 @@
     text(maskPhone(x.parentPhone), 40, 480, 24, "#1f2633", "bold");
     text("접수일시", 300, 448, 16, "#667085");
     text(new Date(x.createdAt).toLocaleString("ko-KR"), 300, 480, 22, "#1f2633", "bold", 340);
-    if (x.editCode) {
-      text("수정 코드 (고칠 때 필요)", 670, 448, 16, "#667085", "normal", 200);
-      text(x.editCode, 670, 482, 28, "#b4400a", "bold", 200);
-    }
+    text("고칠 때: 접수번호 + 전화번호 뒤 4자리", 670, 448, 15, "#667085", "normal", 200);
     text(x.memo ? "⚠ 담당교사 참고사항 있음" : "", 40, 530, 18, "#b4400a", "bold");
 
     // 오른쪽 떼는 부분: 접수번호 + 바코드 모양
@@ -994,7 +991,7 @@
       const entry = r.data.entry;
       showResult(true,
         "<b>접수 완료</b>" + (r.data.duplicate ? " (이미 접수된 신청이에요)" : "") + "<br>접수번호 <strong class='no'>" + esc(entry.no) + "</strong><br>" +
-        "수정 코드 <strong class='no'>" + esc(entry.editCode) + "</strong> <small>(나중에 내용을 고칠 때 필요해요 · 티켓에도 적혀 있어요)</small><br>" +
+        "<small>나중에 고칠 때는 [내 접수 수정·취소]에서 접수번호와 부모님 전화번호 뒤 4자리를 넣으면 돼요.</small><br>" +
         esc(entry.childName) + " · " + esc(GRADE_LABEL[entry.grade]) + " · " + esc(entry.church) + "<br>" +
         "캠프 장소: <b>" + esc(entry.campSite) + "</b><br>귀가 방법: <b>" + esc(returnText(entry)) + "</b>");
       formDone(true);
@@ -1100,7 +1097,7 @@
     $("editSave").disabled = true;
     const r = edit.mode === "admin"
       ? await api("PUT", "/api/admin/entries/" + encodeURIComponent(edit.no), body)
-      : await api("POST", "/api/my", Object.assign(body, { action: "update", no: edit.no, code: edit.code }));
+      : await api("POST", "/api/my", Object.assign(body, { action: "update", no: edit.no, phone4: edit.code }));
     $("editSave").disabled = false;
     if (!r.ok) { $("editMsg").textContent = apiMsg(r, "저장하지 못했어요."); return; }
     const mode = edit.mode;
@@ -1120,7 +1117,7 @@
     if (!confirm(name + " 어린이의 캠프 접수를 취소할까요?" + (edit.mode === "admin" ? "\n(명단 아래 '취소된 접수'로 옮겨지고, 되살릴 수 있어요)" : "\n다시 참가하려면 문의 번호로 연락해야 해요."))) return;
     const r = edit.mode === "admin"
       ? await api("POST", "/api/admin/entries/" + encodeURIComponent(edit.no), { action: "cancel" })
-      : await api("POST", "/api/my", { action: "cancel", no: edit.no, code: edit.code });
+      : await api("POST", "/api/my", { action: "cancel", no: edit.no, phone4: edit.code });
     if (!r.ok) { $("editMsg").textContent = apiMsg(r, "취소하지 못했어요."); return; }
     const mode = edit.mode, no = edit.no;
     closeEdit();
@@ -1137,17 +1134,17 @@
     if (!$("myBox").classList.contains("hidden")) $("myNo").focus();
   });
   async function findMine() {
-    const no = $("myNo").value.trim().toUpperCase(), code = $("myCode").value.trim().toUpperCase();
+    const no = $("myNo").value.trim().toUpperCase(), code = $("myPhone4").value.replace(/\D/g, "");
     $("myMsg").textContent = "";
-    if (!no || !code) { $("myMsg").textContent = "접수번호와 수정 코드를 모두 넣어 주세요."; return; }
+    if (!no || code.length !== 4) { $("myMsg").textContent = "접수번호와 전화번호 뒤 4자리를 모두 넣어 주세요."; return; }
     $("myFindBtn").disabled = true;
-    const r = await api("POST", "/api/my", { action: "get", no, code });
+    const r = await api("POST", "/api/my", { action: "get", no, phone4: code });
     $("myFindBtn").disabled = false;
     if (!r.ok) { $("myMsg").textContent = apiMsg(r, "불러오지 못했어요."); return; }
     openEdit(r.data.entry, "parent", code);
   }
   $("myFindBtn").addEventListener("click", findMine);
-  $("myCode").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findMine(); } });
+  $("myPhone4").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); findMine(); } });
 
   // 필터 옵션
   (function initFilters() {

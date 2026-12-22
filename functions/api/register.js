@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
 
   // 같은 요청키로 이미 저장됐으면(버튼 두 번·응답 못 받고 다시 보냄) 그 접수를 그대로 돌려줌
   const dup = await env.DB.prepare("SELECT * FROM registrations WHERE request_key = ?").bind(requestKey).first();
-  if (dup) return json({ ok: true, duplicate: true, entry: toEntry(dup, { withCode: true }) }, 200);
+  if (dup) return json({ ok: true, duplicate: true, entry: toEntry(dup) }, 200);
 
   const v = validateEntry(b, "parent");
   if (!v.ok) return bad(v.errors);
@@ -44,10 +44,10 @@ export async function onRequestPost({ request, env }) {
   } catch (e) {
     // 같은 요청키가 동시에 두 번 들어온 경우
     const again = await env.DB.prepare("SELECT * FROM registrations WHERE request_key = ?").bind(requestKey).first();
-    if (again) return json({ ok: true, duplicate: true, entry: toEntry(again, { withCode: true }) }, 200);
+    if (again) return json({ ok: true, duplicate: true, entry: toEntry(again) }, 200);
     throw e;
   }
   await recordAttempt(env, "register", ip);
   const row = await env.DB.prepare("SELECT * FROM registrations WHERE no = ?").bind(no).first();
-  return json({ ok: true, entry: toEntry(row, { withCode: true }) }, 201);
+  return json({ ok: true, entry: toEntry(row) }, 201);
 }
