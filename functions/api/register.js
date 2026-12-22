@@ -35,11 +35,11 @@ export async function onRequestPost({ request, env }) {
   try {
     await env.DB.prepare(
       `INSERT INTO registrations (no, request_key, edit_code, status, region, church, child_name, grade, age, gender,
-        parent_phone, child_phone, go_method, go_note, return_method, return_note, memo,
+        parent_phone, child_phone, go_method, go_note, return_method, return_note, pickup_date, memo,
         consent_at, health_consent_at, created_at, updated_at, updated_by)
-       VALUES (?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'parent')`
+       VALUES (?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'parent')`
     ).bind(no, requestKey, code, d.region, d.church, d.childName, d.grade, d.age, d.gender,
-      d.parentPhone, d.childPhone, d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.memo,
+      d.parentPhone, d.childPhone, d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.pickupDate, d.memo,
       now, b.healthConsent === true ? now : null, now, now).run();
   } catch (e) {
     // 같은 요청키가 동시에 두 번 들어온 경우

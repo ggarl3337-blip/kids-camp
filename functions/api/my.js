@@ -64,11 +64,11 @@ export async function onRequestPost({ request, env }) {
   if (!changes.length) return json({ ok: true, unchanged: true, entry: toEntry(row) });
   await env.DB.batch([logStmt(env, no, "parent", changes, now), env.DB.prepare(
     `UPDATE registrations SET region = ?, church = ?, child_name = ?, grade = ?, age = ?, gender = ?,
-      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, memo = ?,
+      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, pickup_date = ?, memo = ?,
       health_consent_at = CASE WHEN ? = 1 THEN COALESCE(health_consent_at, ?) ELSE health_consent_at END,
       updated_at = ?, updated_by = 'parent' WHERE no = ?`
   ).bind(d.region, d.church, d.childName, d.grade, d.age, d.gender, d.parentPhone, d.childPhone,
-    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.memo, b.healthConsent === true ? 1 : 0, now, now, no)]);
+    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.pickupDate, d.memo, b.healthConsent === true ? 1 : 0, now, now, no)]);
   const updated = await env.DB.prepare("SELECT * FROM registrations WHERE no = ?").bind(no).first();
   return json({ ok: true, entry: toEntry(updated) });
 }

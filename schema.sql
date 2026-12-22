@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   go_note        TEXT NOT NULL DEFAULT '',
   return_method  TEXT NOT NULL,              -- daedeok | site | other
   return_note    TEXT NOT NULL DEFAULT '',
+  pickup_date    TEXT NOT NULL DEFAULT '',   -- 거창교회로 데리러 오는 날짜 (return_method = site 일 때)
   memo           TEXT NOT NULL DEFAULT '',
   consent_at     TEXT NOT NULL,
   health_consent_at TEXT,

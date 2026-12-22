@@ -23,10 +23,10 @@ export async function onRequestPut({ request, env, params }) {
   const now = new Date().toISOString();
   await env.DB.batch([logStmt(env, no, "admin", changes, now), env.DB.prepare(
     `UPDATE registrations SET region = ?, church = ?, child_name = ?, grade = ?, age = ?, gender = ?,
-      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, memo = ?,
+      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, pickup_date = ?, memo = ?,
       updated_at = ?, updated_by = 'admin' WHERE no = ?`
   ).bind(d.region, d.church, d.childName, d.grade, d.age, d.gender, d.parentPhone, d.childPhone,
-    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.memo, now, no)]);
+    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.pickupDate, d.memo, now, no)]);
   return json({ ok: true, entry: toEntry(await load(env, no)) });
 }
 

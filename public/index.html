@@ -54,6 +54,8 @@
   .result.fail { display: block; background: #fdeceb; border: 1px solid #f3bdb8; }
   .result strong.no { font-size: 20px; }
   .hidden { display: none !important; }
+  .pickup-box { margin: 10px 0 4px; padding: 12px; border: 2px solid var(--main); border-radius: 12px; background: #f3f7ff; }
+  .pickup-box select { margin-top: 6px; }
   .ticket-card { max-width: 900px; margin: 0 auto 20px; }
   .ticket-img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 20px rgba(31, 38, 51, .15); background: #fff; }
   .login { max-width: 420px; margin: 0 auto; }
@@ -390,6 +392,10 @@
               <label class="opt-card"><input type="radio" name="returnMethod" value="site"><span><em>🚗</em><span>캠프 장소(<b id="siteName">학년 선택 후 표시</b>)로 부모님이 직접 와서 데려감</span></span></label>
               <label class="opt-card"><input type="radio" name="returnMethod" value="other"><span><em>✏️</em><span>기타 (아래에 적어 주세요)</span></span></label>
             </div>
+            <div id="pickupBox" class="pickup-box hidden">
+              <label class="f" for="pickupDate">🗓️ 거창교회로 데리러 오는 날짜 <span class="req">*</span></label>
+              <select id="pickupDate"><option value="">날짜를 골라 주세요</option><option value="2026-12-30">12월 30일 (수)</option><option value="2026-12-31">12월 31일 (목)</option><option value="2027-01-01">1월 1일 (금)</option><option value="2027-01-02">1월 2일 (토)</option></select>
+            </div>
             <input type="text" id="returnNote" maxlength="100" placeholder="예: 조부모님이 대덕교회로 오심">
             <div class="hint">부모님 말고 다른 분이 데려가시면 누가 오시는지 적어 주세요 (기타는 필수)</div>
           </div>
@@ -530,6 +536,8 @@
       <div><label class="f" for="eChildPhone">본인 연락처 (선택)</label><input type="tel" id="eChildPhone" inputmode="tel"></div>
       <div><label class="f" for="eReturnMethod">귀가 방법</label>
         <select id="eReturnMethod"><option value="daedeok">기쁜소식대덕교회에서 부모님과 만남</option><option value="site">캠프 장소에서 부모님이 데려감</option><option value="other">기타</option></select></div>
+      <div><label class="f" for="ePickupDate">데리러 오는 날짜 (캠프 장소일 때)</label>
+        <select id="ePickupDate"><option value="">해당 없음</option><option value="2026-12-30">12월 30일 (수)</option><option value="2026-12-31">12월 31일 (목)</option><option value="2027-01-01">1월 1일 (금)</option><option value="2027-01-02">1월 2일 (토)</option></select></div>
       <div><label class="f" for="eReturnNote">귀가 메모</label><input type="text" id="eReturnNote" maxlength="100" placeholder="기타면 꼭 적어 주세요"></div>
     </div>
     <div style="margin-top:12px"><label class="f" for="eMemo">💊 담당교사 참고사항 (약·알레르기·특이사항)</label><textarea id="eMemo" maxlength="500"></textarea></div>
@@ -571,8 +579,11 @@
   function campSiteOf(grade) {
     return GRADE_LABEL[grade] ? SITE_GEOCHANG : "";
   }
+  const PICKUP_TEXT = { "2026-12-30": "12월 30일(수)", "2026-12-31": "12월 31일(목)", "2027-01-01": "1월 1일(금)", "2027-01-02": "1월 2일(토)" };
+  const pickupText = (d) => PICKUP_TEXT[d] || "";
   function returnText(x) {
     const note = x.returnNote ? " · " + x.returnNote : "";
+    if (x.returnMethod === "site") return (pickupText(x.pickupDate) ? pickupText(x.pickupDate) + " " : "") + "캠프 장소(" + (x.campSite || campSiteOf(x.grade)) + ")에서 부모님이 데려감" + note;
     if (x.returnMethod === "daedeok") return RETURN_PLACE + "에서 부모님과 만남" + note;
     if (x.returnMethod === "site") return "캠프 장소(" + (x.campSite || campSiteOf(x.grade)) + ")에서 부모님이 데려감" + note;
     if (x.returnMethod === "other") return "기타" + note;
@@ -700,6 +711,7 @@
       childPhone: $("childPhone").value.trim(),
       returnMethod: (document.querySelector("input[name=returnMethod]:checked") || {}).value || "",
       returnNote: $("returnNote").value.trim(),
+      pickupDate: $("pickupDate").value,
       memo: $("memo").value.trim(),
       consent: $("consent").checked
     };
@@ -717,6 +729,8 @@
     if (data.childPhone && !PHONE_RE.test(data.childPhone)) err("childPhone", "본인 연락처는 010-0000-0000 형식이거나 비워 두세요.");
     if (!data.returnMethod) err("returnRow", "캠프를 마치고 귀가 방법을 골라 주세요.");
     else if (data.returnMethod === "other" && !data.returnNote) err("returnNote", "기타를 고르셨으면 귀가 방법을 적어 주세요.");
+    if (data.returnMethod === "site" && !data.pickupDate) err("pickupDate", "데리러 오는 날짜를 골라 주세요.");
+    if (data.returnMethod !== "site") data.pickupDate = "";
     if (data.memo.length > 500) err("memo", "메모는 500자까지 적을 수 있어요.");
     if (!data.consent) err("consent", "개인정보 수집·이용 동의가 필요해요.");
 
@@ -750,7 +764,7 @@
   }
   function backTo(x) {
     if (x.returnMethod === "daedeok") return { place: RETURN_PLACE, how: "부모님과 만남" };
-    if (x.returnMethod === "site") return { place: x.campSite, how: "캠프 장소에서 부모님이 데려감" };
+    if (x.returnMethod === "site") return { place: x.campSite, how: (pickupText(x.pickupDate) ? pickupText(x.pickupDate) + " " : "") + "부모님이 데리러 옴" };
     return { place: "기타", how: x.returnNote || "" };
   }
 
@@ -932,7 +946,7 @@
     const pick = (name) => (document.querySelector("input[name=" + name + "]:checked") || {}).value || "";
     const x = {
       grade: g, campSite: campSiteOf(g),
-      returnMethod: pick("returnMethod"), returnNote: $("returnNote").value.trim()
+      returnMethod: pick("returnMethod"), returnNote: $("returnNote").value.trim(), pickupDate: $("pickupDate").value
     };
     const rows = [
       ["이름", $("childName").value.trim()],
@@ -1024,12 +1038,21 @@
     showResult(false, "<b>접수되지 않았어요.</b> " + esc(apiMsg(r, "입력 내용을 확인해 주세요.")));
   });
 
+  // 캠프 장소(거창교회)로 데리러 오면 날짜 칸을 보여요
+  function showPickup() {
+    const on = (document.querySelector("input[name=returnMethod]:checked") || {}).value === "site";
+    $("pickupBox").classList.toggle("hidden", !on);
+    if (!on) $("pickupDate").value = "";
+  }
+  document.querySelectorAll("input[name=returnMethod]").forEach((r) => r.addEventListener("change", showPickup));
+
   $("resetBtn").addEventListener("click", () => {
     $("campForm").reset();
     clearErrors();
     $("memoCount").textContent = "0";
     $("ageHint").textContent = "학년을 고르면 자동으로 채워져요 · 4~10세";
     updateSite();
+    showPickup();
     hideTicket();
     $("requestKey").value = newKey();
     $("result").className = "result";
@@ -1084,7 +1107,7 @@
   })();
   const EDIT_FIELDS = { childName: "eChildName", grade: "eGrade", age: "eAge", gender: "eGender", region: "eRegion", church: "eChurch",
     parentPhone: "eParentPhone", childPhone: "eChildPhone",
-    returnMethod: "eReturnMethod", returnNote: "eReturnNote", memo: "eMemo" };
+    returnMethod: "eReturnMethod", pickupDate: "ePickupDate", returnNote: "eReturnNote", memo: "eMemo" };
 
   function openEdit(x, mode, code) {
     edit = { mode, no: x.no, code: code || "" };
@@ -1171,7 +1194,7 @@
   // 관리자가 고친 것 · 이미 확인한 것 → 회색 '수정 이력' (마우스를 올리면 기록이 보여요)
   const FIELD_LABEL = { childName: "이름", grade: "학년", age: "나이", gender: "성별", region: "지역", church: "교회",
     parentPhone: "부모님 연락처", childPhone: "본인 연락처", goMethod: "갈 때 이동", goNote: "갈 때 메모",
-    returnMethod: "귀가 방법", returnNote: "귀가 메모", memo: "담당교사 참고사항", status: "접수 상태" };
+    returnMethod: "귀가 방법", pickupDate: "데리러 오는 날짜", returnNote: "귀가 메모", memo: "담당교사 참고사항", status: "접수 상태" };
   const VAL_TEXT = {
     goMethod: { bus: "대덕교회 단체 버스", parent: "부모님이 캠프 장소로", other: "기타" },
     returnMethod: { daedeok: "대덕교회에서 만남", site: "캠프 장소에서 데려감", other: "기타" },
@@ -1181,6 +1204,7 @@
     if (v === "" || v == null) return "(없음)";
     if (f === "grade") return GRADE_LABEL[v] || v;
     if (f === "age") return v + "세";
+    if (f === "pickupDate") return pickupText(v) || v;
     return (VAL_TEXT[f] && VAL_TEXT[f][v]) || String(v);
   }
   const whoText = (by) => by === "admin" ? "관리자" : "부모님";
@@ -1636,7 +1660,7 @@
   }
 
   const RETURN_SHORT = { daedeok: "대덕교회에서 만남", site: "캠프 장소에서 데려감", other: "기타" };
-  const returnShort = (x) => (RETURN_SHORT[x.returnMethod] || "미기록") + (x.returnNote ? " · " + x.returnNote : "");
+  const returnShort = (x) => (x.returnMethod === "site" && pickupText(x.pickupDate) ? pickupText(x.pickupDate) + " " : "") + (RETURN_SHORT[x.returnMethod] || "미기록") + (x.returnNote ? " · " + x.returnNote : "");
   const byGradeName = (a, b) => GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grade) || a.childName.localeCompare(b.childName, "ko");
 
   function excelSheets() {
