@@ -556,7 +556,7 @@
   // 관리자 화면 학년 묶음 탭
   const DIVISIONS = [
     { id: "all", label: "전체", grades: null },
-    // 반 이름: 반이 1개면 토끼반, 여러 개면 토끼1반·토끼2반… / 1·2학년은 남녀 따로: 무지개 남1반·무지개 여1반…
+    // 반 이름: 반이 1개면 토끼반, 여러 개면 토끼1반·토끼2반… / 1·2학년은 남녀 따로: 남자 홀수반(무지개1반), 여자 짝수반(무지개2반)
     { id: "K5", label: "5세 토끼반", cls: "토끼", grades: ["K5"], site: "거창" },
     { id: "K6", label: "6세 사자반", cls: "사자", grades: ["K6"], site: "거창" },
     { id: "K7", label: "7세 비둘기반", cls: "비둘기", grades: ["K7"], site: "거창" },
@@ -1424,10 +1424,13 @@
         added[x.no] = true;
       });
     }
-    // 반 이름: 토끼반(1개) / 토끼1반·토끼2반… , 남녀 따로 반은 무지개 남1반·무지개 여1반…
+    // 반 이름: 토끼반(1개) / 토끼1반·토끼2반… , 남녀 따로 반은 남자 = 홀수반(무지개1반·3반…), 여자 = 짝수반(무지개2반·4반…)
     const seen = { 남: 0, 여: 0, mix: 0 };
-    const mixCount = genders.filter((g) => !g).length;
-    const names = genders.map((g) => g ? div.cls + " " + g + (++seen[g]) + "반" : div.cls + (mixCount > 1 ? ++seen.mix : "") + "반");
+    const nums = genders.map((g) => g === "남" ? 2 * (++seen.남) - 1 : g === "여" ? 2 * (++seen.여) : (++seen.mix));
+    // 반 번호 순서로 늘어놓기 (1반·2반·3반…)
+    const order = nums.map((n, i) => i).sort((a, b) => nums[a] - nums[b]);
+    groups = order.map((i) => groups[i]); genders = order.map((i) => genders[i]);
+    const names = order.map((i) => div.cls + (genders.length > 1 || split ? nums[i] : "") + "반");
     return { saved: !!saved, savedAt, split, groups, genders, names, added, unplaced, kids, byNo,
       m: genders.filter((g) => g === "남").length, f: genders.filter((g) => g === "여").length };
   }
@@ -1488,7 +1491,7 @@
       }).join("");
       return "<div class='cls-div'>" + head + ctrl + "<div class='cls-grid'>" + cards + "</div></div>";
     }).join("") + "<p class='hint' style='margin-top:14px'>※ 학년마다 반 개수를 먼저 정하면 그 개수에 맞춰 나눠요. 5세 토끼 · 6세 사자 · 7세 비둘기는 남녀를 섞어서(반이 여러 개면 토끼1반·토끼2반…), " +
-      "1학년 무지개 · 2학년 노아방주는 남자 반·여자 반을 따로 만들어요(무지개 남1반·무지개 여1반…). " +
+      "1학년 무지개 · 2학년 노아방주는 남자 반·여자 반을 따로 만들어요(남자 = 홀수반 무지개1반·3반…, 여자 = 짝수반 무지개2반·4반…). " +
       "같은 교회·같은 나이 아이들은 여러 반에 고르게 퍼지게 나눠요. ⚠메모에 마우스를 올리면 내용이 보여요.</p>";
 
     $("adminList").querySelectorAll("input[data-count]").forEach((inp) =>
