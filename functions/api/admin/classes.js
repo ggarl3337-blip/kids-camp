@@ -8,7 +8,9 @@ export async function onRequestGet({ env }) {
   for (const r of results) {
     try { out[r.division] = JSON.parse(r.data); } catch { /* 깨진 값은 건너뜀 */ }
   }
-  return json({ ok: true, classes: out });
+  const t = await env.DB.prepare("SELECT class_name, teacher FROM teachers").all();
+  const teachers = Object.fromEntries(t.results.map((r) => [r.class_name, r.teacher]));
+  return json({ ok: true, classes: out, teachers });
 }
 
 export async function onRequestPut({ request, env }) {

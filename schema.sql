@@ -54,6 +54,12 @@ CREATE TABLE IF NOT EXISTS classes (
   updated_at TEXT NOT NULL
 );
 
+-- 반 담임 선생님 (관리자만 봄 · 이름은 여기 코드에 적지 않고 DB에만 넣음)
+CREATE TABLE IF NOT EXISTS teachers (
+  class_name TEXT PRIMARY KEY,               -- 토끼1반, 노아방주2반 …
+  teacher    TEXT NOT NULL
+);
+
 -- 관리자 로그인 세션
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,

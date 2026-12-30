@@ -82,6 +82,7 @@
   .cls-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; break-inside: avoid; }
   .cls-head { background: #eef4ff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .cls-head b { font-size: 17px; }
+  .cls-head b small { font-size: 13px; font-weight: normal; color: #344054; }
   .cls-head span { font-size: 13px; color: var(--muted); }
   .cls-card ol { margin: 0; padding: 8px 12px 10px 34px; font-size: 14px; }
   .cls-card li { padding: 3px 0; border-bottom: 1px dashed #eef0f4; }
@@ -656,7 +657,8 @@
 
   // 관리자 화면용 자료 (서버에서 불러와 보관)
   let adminOk = false;
-  let entriesCache = [], cancelledCache = [], clsCache = {};
+  let entriesCache = [], cancelledCache = [], clsCache = {}, teacherCache = {};
+  const teacherOf = (cls) => teacherCache[cls] || ""; // 반 담임 선생님 (관리자 로그인 뒤 서버에서 받음)
   function loadEntries() { return entriesCache; }
   async function refreshAdmin() {
     const [e, c] = await Promise.all([api("GET", "/api/admin/entries"), api("GET", "/api/admin/classes")]);
@@ -668,6 +670,7 @@
     entriesCache = e.data.entries.filter((x) => x.status === "active");
     cancelledCache = e.data.entries.filter((x) => x.status !== "active");
     clsCache = c.data.classes || {};
+    teacherCache = c.data.teachers || {};
     renderAdmin();
   }
 
@@ -1119,7 +1122,7 @@
 
   $("logoutBtn").addEventListener("click", async () => {
     await api("POST", "/api/admin/logout");
-    adminOk = false; entriesCache = []; cancelledCache = []; clsCache = {};
+    adminOk = false; entriesCache = []; cancelledCache = []; clsCache = {}; teacherCache = {};
     $("adminList").innerHTML = ""; $("cancelledBox").innerHTML = "";
     openAdmin();
   });
@@ -1532,7 +1535,7 @@
         const kids = g.map((no) => c.byNo[no]);
         const m = kids.filter(isBoy).length;
         const gcls = c.genders[i] === "남" ? " boys" : c.genders[i] === "여" ? " girls" : "";
-        return "<div class='cls-card" + gcls + "'><div class='cls-head'><b>" + esc(c.names[i]) + "</b>" +
+        return "<div class='cls-card" + gcls + "'><div class='cls-head'><b>" + esc(c.names[i]) + (teacherOf(c.names[i]) ? " <small>담임 " + esc(teacherOf(c.names[i])) + "</small>" : "") + "</b>" +
           "<span>" + (c.genders[i] ? "총 " + kids.length + "명" : "남 " + m + " · 여 " + (kids.length - m) + " · 총 " + kids.length + "명") + "</span></div>" +
           (kids.length ? "" : "<p class='hint' style='padding:10px 12px;margin:0'>아직 배정된 아이가 없어요.</p>") + "<ol>" +
           kids.map((x) => "<li" + (isFresh(x) ? " class='fresh'" : "") + "><span class='" + (isBoy(x) ? "g-m" : "g-f") + "'>" + esc(x.gender) + "</span> " +
@@ -1694,7 +1697,7 @@
 
   function excelSheets() {
     const all = loadEntries().slice().sort(byGradeName);
-    const cmap = {};
+    const cmap = {}, tmap = {};
     const classSheets = [];
     const today = new Date().toLocaleDateString("ko-KR");
     DIVISIONS.filter((d) => d.grades).forEach((d) => {
@@ -1702,11 +1705,11 @@
       const short = d.label;
       c.groups.forEach((g, i) => {
         const kids = g.map((no) => c.byNo[no]).filter(Boolean).sort((a, b) => a.childName.localeCompare(b.childName, "ko"));
-        kids.forEach((x) => { cmap[x.no] = c.names[i] + (c.saved ? "" : " (미리보기)"); });
+        kids.forEach((x) => { cmap[x.no] = c.names[i] + (c.saved ? "" : " (미리보기)"); tmap[x.no] = teacherOf(c.names[i]); });
         const m = kids.filter(isBoy).length;
         classSheets.push({
           name: c.names[i],
-          title: "제57회 겨울키즈캠프 · " + c.names[i] + " (" + short.split(" ")[0] + ") — 총 " + kids.length + "명 (남 " + m + " · 여 " + (kids.length - m) + ")" +
+          title: "제57회 겨울키즈캠프 · " + c.names[i] + " (" + short.split(" ")[0] + ")" + (teacherOf(c.names[i]) ? " · 담임 " + teacherOf(c.names[i]) + " 선생님" : "") + " — 총 " + kids.length + "명 (남 " + m + " · 여 " + (kids.length - m) + ")" +
             (c.saved ? "" : " · 미리보기(반 편성 저장 안 됨)") + " · " + today,
           head: ["번호", "이름", "성별", "학년", "나이", "교회", "지역", "참석 시작일", "귀가 방법", "부모님 연락처", "메모(약·알레르기·특이사항)", "접수번호"],
           widths: [6, 12, 6, 12, 6, 16, 7, 14, 22, 15, 34, 9],
@@ -1726,10 +1729,10 @@
     const total = {
       name: "전체 명단",
       title: "제57회 겨울키즈캠프 접수 명단 — 총 " + all.length + "명 · " + today,
-      head: ["번호", "접수번호", "이름", "성별", "학년", "나이", "반", "지역", "교회", "참석 시작일", "귀가 방법", "부모님 연락처", "본인 연락처", "메모(약·알레르기·특이사항)", "접수일시"],
-      widths: [6, 9, 12, 6, 12, 6, 24, 7, 16, 14, 22, 15, 15, 34, 22],
-      memoCol: 13, landscape: true,
-      fresh: all.map(isFresh), rows: all.map((x, n) => [n + 1, x.no, x.childName, x.gender, GRADE_LABEL[x.grade] || x.grade, x.age, cmap[x.no] || "미편성", x.region, x.church,
+      head: ["번호", "접수번호", "이름", "성별", "학년", "나이", "반", "담임 선생님", "지역", "교회", "참석 시작일", "귀가 방법", "부모님 연락처", "본인 연락처", "메모(약·알레르기·특이사항)", "접수일시"],
+      widths: [6, 9, 12, 6, 12, 6, 24, 12, 7, 16, 14, 22, 15, 15, 34, 22],
+      memoCol: 14, landscape: true,
+      fresh: all.map(isFresh), rows: all.map((x, n) => [n + 1, x.no, x.childName, x.gender, GRADE_LABEL[x.grade] || x.grade, x.age, cmap[x.no] || "미편성", tmap[x.no] || "", x.region, x.church,
         startText(x.startDate), returnShort(x), x.parentPhone, x.childPhone || "", x.memo, new Date(x.createdAt).toLocaleString("ko-KR")])
     };
     return [total].concat(classSheets);
