@@ -55,6 +55,9 @@
   .result strong.no { font-size: 20px; }
   .hidden { display: none !important; }
   .pickup-box { margin: 10px 0 4px; padding: 12px; border: 2px solid var(--main); border-radius: 12px; background: #f3f7ff; }
+  .start-row .pill span { padding-left: 4px; padding-right: 4px; }
+  .start-row .pill input:checked + span { border-color: #2f6fde; background: #2f6fde; color: #fff; }
+  .start-row .pill small { display: block; font-size: 13px; font-weight: normal; }
   .pickup-box select { margin-top: 6px; }
   .ticket-card { max-width: 900px; margin: 0 auto 20px; }
   .ticket-img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 20px rgba(31, 38, 51, .15); background: #fff; }
@@ -350,6 +353,14 @@
               <label class="pill girl"><input type="radio" name="gender" value="여"><span>👧 여자</span></label>
             </div>
           </div>
+          <div class="field">
+            <span class="f">🗓️ 캠프 참석 시작일 <span class="req">*</span></span>
+            <div class="pill-row start-row" id="startRow">
+              <label class="pill"><input type="radio" name="startDate" value="2026-12-30"><span>수요일<small>12월 30일</small></span></label>
+              <label class="pill"><input type="radio" name="startDate" value="2026-12-31"><span>목요일<small>12월 31일</small></span></label>
+              <label class="pill"><input type="radio" name="startDate" value="2027-01-01"><span>금요일<small>1월 1일</small></span></label>
+            </div>
+          </div>
         </div>
 
         <!-- 2단계 · 교회와 연락처 -->
@@ -530,6 +541,7 @@
       <div><label class="f" for="eGrade">학년</label><select id="eGrade"></select></div>
       <div><label class="f" for="eAge">나이</label><input type="number" id="eAge" min="4" max="10" inputmode="numeric"></div>
       <div><label class="f" for="eGender">성별</label><select id="eGender"><option value="남">남</option><option value="여">여</option></select></div>
+      <div><label class="f" for="eStartDate">캠프 참석 시작일</label><select id="eStartDate"><option value="">미기록</option><option value="2026-12-30">12월 30일 (수)</option><option value="2026-12-31">12월 31일 (목)</option><option value="2027-01-01">1월 1일 (금)</option></select></div>
       <div><label class="f" for="eRegion">지역</label><select id="eRegion"></select></div>
       <div><label class="f" for="eChurch">교회 이름</label><input type="text" id="eChurch" maxlength="40"></div>
       <div><label class="f" for="eParentPhone">부모님 연락처</label><input type="tel" id="eParentPhone" inputmode="tel"></div>
@@ -581,6 +593,7 @@
   }
   const PICKUP_TEXT = { "2026-12-30": "12월 30일(수)", "2026-12-31": "12월 31일(목)", "2027-01-01": "1월 1일(금)", "2027-01-02": "1월 2일(토)" };
   const pickupText = (d) => PICKUP_TEXT[d] || "";
+  const startText = (d) => PICKUP_TEXT[d] || "미기록"; // 캠프 참석 시작일
   function returnText(x) {
     const note = x.returnNote ? " · " + x.returnNote : "";
     if (x.returnMethod === "site") return (pickupText(x.pickupDate) ? pickupText(x.pickupDate) + " " : "") + "캠프 장소(" + (x.campSite || campSiteOf(x.grade)) + ")에서 부모님이 데려감" + note;
@@ -707,6 +720,7 @@
       grade: $("grade").value,
       age: $("age").value.trim(),
       gender: (document.querySelector("input[name=gender]:checked") || {}).value || "",
+      startDate: (document.querySelector("input[name=startDate]:checked") || {}).value || "",
       parentPhone: $("parentPhone").value.trim(),
       childPhone: $("childPhone").value.trim(),
       returnMethod: (document.querySelector("input[name=returnMethod]:checked") || {}).value || "",
@@ -725,11 +739,13 @@
     const ageNum = Number(data.age);
     if (!data.age || !Number.isInteger(ageNum) || ageNum < 4 || ageNum > 10) err("age", "나이는 4~10 사이 숫자로 적어 주세요.");
     if (!data.gender) err("genderRow", "성별을 선택해 주세요.");
+    if (!data.startDate) err("startRow", "캠프 참석 시작일을 골라 주세요.");
     if (!PHONE_RE.test(data.parentPhone)) err("parentPhone", "부모님 연락처를 010-0000-0000 형식으로 적어 주세요.");
     if (data.childPhone && !PHONE_RE.test(data.childPhone)) err("childPhone", "본인 연락처는 010-0000-0000 형식이거나 비워 두세요.");
     if (!data.returnMethod) err("returnRow", "캠프를 마치고 귀가 방법을 골라 주세요.");
     else if (data.returnMethod === "other" && !data.returnNote) err("returnNote", "기타를 고르셨으면 귀가 방법을 적어 주세요.");
     if (data.returnMethod === "site" && !data.pickupDate) err("pickupDate", "데리러 오는 날짜를 골라 주세요.");
+    else if (data.returnMethod === "site" && data.startDate && data.pickupDate < data.startDate) err("pickupDate", "데리러 오는 날짜가 참석 시작일보다 빨라요.");
     if (data.returnMethod !== "site") data.pickupDate = "";
     if (data.memo.length > 500) err("memo", "메모는 500자까지 적을 수 있어요.");
     if (!data.consent) err("consent", "개인정보 수집·이용 동의가 필요해요.");
@@ -813,7 +829,7 @@
     // 캠프 → 귀가 (기차표 노선처럼)
     const y0 = 300, colW = (W - STUB - 80) / 2;
     const legs = [
-      { title: "캠프 장소", a: { place: x.campSite, how: "" } },
+      { title: "캠프 장소", a: { place: x.campSite, how: x.startDate ? startText(x.startDate) + "부터 참석" : "" } },
       { title: "캠프 마치고 귀가", a: backTo(x) }
     ];
     legs.forEach((l, i) => {
@@ -954,6 +970,7 @@
       ["교회", ($("region").value || "-") + " · " + ($("church").value.trim() || "-")],
       ["부모님 연락처", $("parentPhone").value.trim() || "-"],
       ["캠프 장소", x.campSite || "-"],
+      ["참석 시작일", startText(pick("startDate"))],
       ["귀가", returnText(x)]
     ];
     $("summary").innerHTML = "<h4>📋 입력한 내용</h4><dl>" +
@@ -1017,7 +1034,7 @@
         "<b>접수 완료</b>" + (r.data.duplicate ? " (이미 접수된 신청이에요)" : "") + "<br>접수번호 <strong class='no'>" + esc(entry.no) + "</strong><br>" +
         "수정 코드 <strong class='no'>" + esc(editCodeOf(entry)) + "</strong> <small>(나중에 고칠 때 넣어요 · 접수번호-부모님 전화번호 뒤 4자리)</small><br>" +
         esc(entry.childName) + " · " + esc(GRADE_LABEL[entry.grade]) + " · " + esc(entry.church) + "<br>" +
-        "캠프 장소: <b>" + esc(entry.campSite) + "</b><br>귀가 방법: <b>" + esc(returnText(entry)) + "</b>");
+        "캠프 장소: <b>" + esc(entry.campSite) + "</b><br>참석 시작일: <b>" + esc(startText(entry.startDate)) + "</b><br>귀가 방법: <b>" + esc(returnText(entry)) + "</b>");
       formDone(true);
       showTicket(entry);
       return;
@@ -1030,7 +1047,7 @@
     }
     // 서버가 입력 내용을 거절함
     if (r.data && r.data.errors) {
-      const map = { gender: "genderRow", returnMethod: "returnRow" };
+      const map = { gender: "genderRow", startDate: "startRow", returnMethod: "returnRow" };
       Object.keys(r.data.errors).forEach((k) => { const el = $(map[k] || k); if (el) markError(el, r.data.errors[k]); });
       const badStep = [...document.querySelectorAll(".step")].find((s) => s.querySelector(".bad"));
       if (badStep && Number(badStep.dataset.step) !== step) goStep(Number(badStep.dataset.step));
@@ -1105,7 +1122,7 @@
     Array.from($("region").options).slice(1).forEach((o) => $("eRegion").insertAdjacentHTML("beforeend", "<option>" + esc(o.value) + "</option>"));
     $("eGrade").addEventListener("change", () => { const a = GRADE_AGE[$("eGrade").value]; if (a) $("eAge").value = a; });
   })();
-  const EDIT_FIELDS = { childName: "eChildName", grade: "eGrade", age: "eAge", gender: "eGender", region: "eRegion", church: "eChurch",
+  const EDIT_FIELDS = { childName: "eChildName", grade: "eGrade", age: "eAge", gender: "eGender", startDate: "eStartDate", region: "eRegion", church: "eChurch",
     parentPhone: "eParentPhone", childPhone: "eChildPhone",
     returnMethod: "eReturnMethod", pickupDate: "ePickupDate", returnNote: "eReturnNote", memo: "eMemo" };
 
@@ -1139,7 +1156,7 @@
     // 부모님: 고친 내용으로 새 티켓을 보여 줌
     const x = r.data.entry;
     showResult(true, "<b>수정 완료</b><br>접수번호 <strong class='no'>" + esc(x.no) + "</strong><br>수정 코드 <strong class='no'>" + esc(editCodeOf(x)) + "</strong><br>" + esc(x.childName) +
-      "<br>귀가 방법: <b>" + esc(returnText(x)) + "</b><br>아래 새 티켓을 다시 저장해 주세요.");
+      (x.startDate ? "<br>참석 시작일: <b>" + esc(startText(x.startDate)) + "</b>" : "") + "<br>귀가 방법: <b>" + esc(returnText(x)) + "</b><br>아래 새 티켓을 다시 저장해 주세요.");
     formDone(true);
     showTicket(x);
   });
@@ -1192,7 +1209,7 @@
   // ---------- 수정 표시 ----------
   // 부모님이 고친 내용 중 담당교사가 아직 [확인했어요]를 누르지 않은 것 → 빨간 '수정됨'
   // 관리자가 고친 것 · 이미 확인한 것 → 회색 '수정 이력' (마우스를 올리면 기록이 보여요)
-  const FIELD_LABEL = { childName: "이름", grade: "학년", age: "나이", gender: "성별", region: "지역", church: "교회",
+  const FIELD_LABEL = { childName: "이름", grade: "학년", age: "나이", gender: "성별", startDate: "참석 시작일", region: "지역", church: "교회",
     parentPhone: "부모님 연락처", childPhone: "본인 연락처", goMethod: "갈 때 이동", goNote: "갈 때 메모",
     returnMethod: "귀가 방법", pickupDate: "데리러 오는 날짜", returnNote: "귀가 메모", memo: "담당교사 참고사항", status: "접수 상태" };
   const VAL_TEXT = {
@@ -1204,7 +1221,7 @@
     if (v === "" || v == null) return "(없음)";
     if (f === "grade") return GRADE_LABEL[v] || v;
     if (f === "age") return v + "세";
-    if (f === "pickupDate") return pickupText(v) || v;
+    if (f === "pickupDate" || f === "startDate") return pickupText(v) || v;
     return (VAL_TEXT[f] && VAL_TEXT[f][v]) || String(v);
   }
   const whoText = (by) => by === "admin" ? "관리자" : "부모님";
@@ -1329,11 +1346,12 @@
       return "<div class='age-group'><h3>" + age + "세 · " + rows.length + "명" +
         (memoCnt ? " <span style='color:var(--warn);font-size:14px'>(메모 " + memoCnt + "건)</span>" : "") + "</h3>" +
         "<div class='table-wrap'><table><thead><tr>" +
-        "<th>접수번호</th><th>이름</th><th>학년</th><th>반</th><th>성별</th><th>지역</th><th>교회</th><th>캠프 장소</th><th>귀가 방법</th><th>부모님 연락처</th><th>본인 연락처</th><th>메모(약·알레르기·특이사항)</th><th>접수일시</th><th>관리</th>" +
+        "<th>접수번호</th><th>이름</th><th>학년</th><th>반</th><th>참석 시작일</th><th>성별</th><th>지역</th><th>교회</th><th>캠프 장소</th><th>귀가 방법</th><th>부모님 연락처</th><th>본인 연락처</th><th>메모(약·알레르기·특이사항)</th><th>접수일시</th><th>관리</th>" +
         "</tr></thead><tbody>" +
         rows.map((x) => "<tr class='" + (x.memo ? "has-memo" : "") + (uncheckedEdits(x).length ? " edited" : "") + "'>" +
           "<td>" + esc(x.no) + "</td><td>" + esc(x.childName) + editTag(x) + "</td><td>" + esc(GRADE_LABEL[x.grade] || x.grade) + "</td>" +
           "<td>" + esc(cmap[x.no] || "미편성") + "</td>" +
+          "<td>" + esc(startText(x.startDate)) + "</td>" +
           "<td>" + esc(x.gender) + "</td><td>" + esc(x.region) + "</td><td>" + esc(x.church) + "</td>" +
           "<td>" + esc(x.campSite || campSiteOf(x.grade)) + "</td>" +
           "<td" + (x.returnMethod && x.returnMethod !== "daedeok" ? " class='ret-site'" : "") + ">" + esc(returnText(x)) + "</td>" +
@@ -1342,7 +1360,7 @@
           "<td>" + esc(new Date(x.createdAt).toLocaleString("ko-KR")) +
           (x.updatedAt && x.updatedAt !== x.createdAt ? "<br><small>수정 " + esc(new Date(x.updatedAt).toLocaleString("ko-KR")) + (x.updatedBy === "admin" ? "(관리자)" : "(부모님)") + "</small>" : "") + "</td>" +
           "<td><button type='button' class='btn mini line' data-edit='" + esc(x.no) + "'>수정</button></td></tr>" +
-          (uncheckedEdits(x).length ? "<tr class='edit-detail'><td colspan='14'>" + editDetail(x) + "</td></tr>" : "")).join("") +
+          (uncheckedEdits(x).length ? "<tr class='edit-detail'><td colspan='15'>" + editDetail(x) + "</td></tr>" : "")).join("") +
         "</tbody></table></div></div>";
     }).join("");
     $("adminList").innerHTML = html;
@@ -1678,10 +1696,10 @@
           name: c.names[i],
           title: "제57회 겨울키즈캠프 · " + c.names[i] + " (" + short.split(" ")[0] + ") — 총 " + kids.length + "명 (남 " + m + " · 여 " + (kids.length - m) + ")" +
             (c.saved ? "" : " · 미리보기(반 편성 저장 안 됨)") + " · " + today,
-          head: ["번호", "이름", "성별", "학년", "나이", "교회", "지역", "귀가 방법", "부모님 연락처", "메모(약·알레르기·특이사항)", "접수번호"],
-          widths: [6, 12, 6, 12, 6, 16, 7, 22, 15, 34, 9],
-          memoCol: 9, landscape: true,
-          rows: kids.map((x, n) => [n + 1, x.childName, x.gender, GRADE_LABEL[x.grade] || x.grade, x.age, x.church, x.region, returnShort(x), x.parentPhone, x.memo, x.no])
+          head: ["번호", "이름", "성별", "학년", "나이", "교회", "지역", "참석 시작일", "귀가 방법", "부모님 연락처", "메모(약·알레르기·특이사항)", "접수번호"],
+          widths: [6, 12, 6, 12, 6, 16, 7, 14, 22, 15, 34, 9],
+          memoCol: 10, landscape: true,
+          rows: kids.map((x, n) => [n + 1, x.childName, x.gender, GRADE_LABEL[x.grade] || x.grade, x.age, x.church, x.region, startText(x.startDate), returnShort(x), x.parentPhone, x.memo, x.no])
         });
       });
       if (c.unplaced.length) {
@@ -1696,11 +1714,11 @@
     const total = {
       name: "전체 명단",
       title: "제57회 겨울키즈캠프 접수 명단 — 총 " + all.length + "명 · " + today,
-      head: ["번호", "접수번호", "이름", "성별", "학년", "나이", "반", "지역", "교회", "귀가 방법", "부모님 연락처", "본인 연락처", "메모(약·알레르기·특이사항)", "접수일시"],
-      widths: [6, 9, 12, 6, 12, 6, 24, 7, 16, 22, 15, 15, 34, 22],
-      memoCol: 12, landscape: true,
+      head: ["번호", "접수번호", "이름", "성별", "학년", "나이", "반", "지역", "교회", "참석 시작일", "귀가 방법", "부모님 연락처", "본인 연락처", "메모(약·알레르기·특이사항)", "접수일시"],
+      widths: [6, 9, 12, 6, 12, 6, 24, 7, 16, 14, 22, 15, 15, 34, 22],
+      memoCol: 13, landscape: true,
       rows: all.map((x, n) => [n + 1, x.no, x.childName, x.gender, GRADE_LABEL[x.grade] || x.grade, x.age, cmap[x.no] || "미편성", x.region, x.church,
-        returnShort(x), x.parentPhone, x.childPhone || "", x.memo, new Date(x.createdAt).toLocaleString("ko-KR")])
+        startText(x.startDate), returnShort(x), x.parentPhone, x.childPhone || "", x.memo, new Date(x.createdAt).toLocaleString("ko-KR")])
     };
     return [total].concat(classSheets);
   }

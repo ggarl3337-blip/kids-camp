@@ -13,7 +13,7 @@ export async function onRequestPut({ request, env, params }) {
   if (!row) return fail("없는 접수번호예요.", 404);
   const b = await readJson(request);
   if (!b) return fail("보낸 내용을 읽을 수 없어요.", 400);
-  const v = validateEntry(b, "admin");
+  const v = validateEntry(b, "admin", row.start_date || "");
   if (!v.ok) return bad(v.errors);
   const d = v.data;
   // 수정창에는 갈 때 이동 칸이 없으니 예전 값을 그대로 둠
@@ -23,10 +23,10 @@ export async function onRequestPut({ request, env, params }) {
   const now = new Date().toISOString();
   await env.DB.batch([logStmt(env, no, "admin", changes, now), env.DB.prepare(
     `UPDATE registrations SET region = ?, church = ?, child_name = ?, grade = ?, age = ?, gender = ?,
-      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, pickup_date = ?, memo = ?,
+      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, pickup_date = ?, start_date = ?, memo = ?,
       updated_at = ?, updated_by = 'admin' WHERE no = ?`
   ).bind(d.region, d.church, d.childName, d.grade, d.age, d.gender, d.parentPhone, d.childPhone,
-    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.pickupDate, d.memo, now, no)]);
+    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.pickupDate, d.startDate, d.memo, now, no)]);
   return json({ ok: true, entry: toEntry(await load(env, no)) });
 }
 

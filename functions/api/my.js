@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   // update (동의는 처음 접수할 때 받음)
-  const v = validateEntry({ ...b, consent: true }, "parent");
+  const v = validateEntry({ ...b, consent: true }, "parent", row.start_date || "");
   if (!v.ok) return bad(v.errors);
   const d = v.data;
   // 수정창에는 갈 때 이동 칸이 없으니 예전 값을 그대로 둠
@@ -64,11 +64,11 @@ export async function onRequestPost({ request, env }) {
   if (!changes.length) return json({ ok: true, unchanged: true, entry: toEntry(row) });
   await env.DB.batch([logStmt(env, no, "parent", changes, now), env.DB.prepare(
     `UPDATE registrations SET region = ?, church = ?, child_name = ?, grade = ?, age = ?, gender = ?,
-      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, pickup_date = ?, memo = ?,
+      parent_phone = ?, child_phone = ?, go_method = ?, go_note = ?, return_method = ?, return_note = ?, pickup_date = ?, start_date = ?, memo = ?,
       health_consent_at = CASE WHEN ? = 1 THEN COALESCE(health_consent_at, ?) ELSE health_consent_at END,
       updated_at = ?, updated_by = 'parent' WHERE no = ?`
   ).bind(d.region, d.church, d.childName, d.grade, d.age, d.gender, d.parentPhone, d.childPhone,
-    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.pickupDate, d.memo, b.healthConsent === true ? 1 : 0, now, now, no)]);
+    d.goMethod, d.goNote, d.returnMethod, d.returnNote, d.pickupDate, d.startDate, d.memo, b.healthConsent === true ? 1 : 0, now, now, no)]);
   const updated = await env.DB.prepare("SELECT * FROM registrations WHERE no = ?").bind(no).first();
   return json({ ok: true, entry: toEntry(updated) });
 }
