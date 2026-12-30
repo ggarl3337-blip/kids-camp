@@ -154,7 +154,13 @@
   .btn.mini { padding: 4px 10px; font-size: 13px; }
   .tag-edit { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #e0482f; color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap; }
   .tag-edit-old { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #eef0f4; color: #667085; font-size: 12px; white-space: nowrap; cursor: help; }
+  /* 새 접수(FRESH_FROM 뒤에 접수한 아이)는 초록색 줄 */
+  tr.fresh > td { background: #dcf5e3; }
+  tr.fresh > td, .cls-card li.fresh, .tag-fresh { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cls-card li.fresh { background: #dcf5e3; }
+  .tag-fresh { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #1d8a4b; color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap; }
   tr.edited > td { background: #fff4f1; }
+  tr.edited.fresh > td:nth-child(-n+2) { background: #dcf5e3; }
   tr.edit-detail > td { background: #fff4f1; border-top: 0; font-size: 13px; color: #8a2a17; padding-top: 2px; }
   tr.edit-detail .chg { display: inline-block; margin: 2px 10px 2px 0; }
   tr.edit-detail .chg s { color: #98a2b3; }
@@ -591,6 +597,10 @@
   function campSiteOf(grade) {
     return GRADE_LABEL[grade] ? SITE_GEOCHANG : "";
   }
+  // 이 시각(2026-12-30 오후 4:50) 뒤에 접수한 아이는 관리자 화면에서 초록색 '새 접수'로 표시
+  const FRESH_FROM = Date.parse("2026-12-30T16:50:00+09:00");
+  const isFresh = (x) => Date.parse(x.createdAt) >= FRESH_FROM;
+  const freshTag = (x) => isFresh(x) ? "<span class='tag-fresh'>새 접수</span>" : "";
   const PICKUP_TEXT = { "2026-12-30": "12월 30일(수)", "2026-12-31": "12월 31일(목)", "2027-01-01": "1월 1일(금)", "2027-01-02": "1월 2일(토)" };
   const pickupText = (d) => PICKUP_TEXT[d] || "";
   const startText = (d) => PICKUP_TEXT[d] || "미기록"; // 캠프 참석 시작일
@@ -1348,8 +1358,8 @@
         "<div class='table-wrap'><table><thead><tr>" +
         "<th>접수번호</th><th>이름</th><th>학년</th><th>반</th><th>참석 시작일</th><th>성별</th><th>지역</th><th>교회</th><th>캠프 장소</th><th>귀가 방법</th><th>부모님 연락처</th><th>본인 연락처</th><th>메모(약·알레르기·특이사항)</th><th>접수일시</th><th>관리</th>" +
         "</tr></thead><tbody>" +
-        rows.map((x) => "<tr class='" + (x.memo ? "has-memo" : "") + (uncheckedEdits(x).length ? " edited" : "") + "'>" +
-          "<td>" + esc(x.no) + "</td><td>" + esc(x.childName) + editTag(x) + "</td><td>" + esc(GRADE_LABEL[x.grade] || x.grade) + "</td>" +
+        rows.map((x) => "<tr class='" + (x.memo ? "has-memo" : "") + (uncheckedEdits(x).length ? " edited" : "") + (isFresh(x) ? " fresh" : "") + "'>" +
+          "<td>" + esc(x.no) + "</td><td>" + esc(x.childName) + freshTag(x) + editTag(x) + "</td><td>" + esc(GRADE_LABEL[x.grade] || x.grade) + "</td>" +
           "<td>" + esc(cmap[x.no] || "미편성") + "</td>" +
           "<td>" + esc(startText(x.startDate)) + "</td>" +
           "<td>" + esc(x.gender) + "</td><td>" + esc(x.region) + "</td><td>" + esc(x.church) + "</td>" +
@@ -1525,10 +1535,10 @@
         return "<div class='cls-card" + gcls + "'><div class='cls-head'><b>" + esc(c.names[i]) + "</b>" +
           "<span>" + (c.genders[i] ? "총 " + kids.length + "명" : "남 " + m + " · 여 " + (kids.length - m) + " · 총 " + kids.length + "명") + "</span></div>" +
           (kids.length ? "" : "<p class='hint' style='padding:10px 12px;margin:0'>아직 배정된 아이가 없어요.</p>") + "<ol>" +
-          kids.map((x) => "<li><span class='" + (isBoy(x) ? "g-m" : "g-f") + "'>" + esc(x.gender) + "</span> " +
+          kids.map((x) => "<li" + (isFresh(x) ? " class='fresh'" : "") + "><span class='" + (isBoy(x) ? "g-m" : "g-f") + "'>" + esc(x.gender) + "</span> " +
             esc(x.childName) + (uncheckedEdits(x).length ? "<span class='tag-edit' title='" + esc(historyTitle(x)) + "'>✏️</span>" : "") + " <small>(" + x.age + "세 · " + esc(x.church) + ")</small>" +
             (x.memo ? "<span class='tag-memo' title='" + esc(x.memo) + "'>⚠메모</span>" : "") +
-            (c.added[x.no] ? "<span class='tag-new'>추가</span>" : "") + "</li>").join("") +
+            freshTag(x) + (c.added[x.no] ? "<span class='tag-new'>추가</span>" : "") + "</li>").join("") +
           "</ol></div>";
       }).join("");
       return "<div class='cls-div'>" + head + ctrl + "<div class='cls-grid'>" + cards + "</div></div>";
