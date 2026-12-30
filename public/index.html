@@ -1455,7 +1455,7 @@
     return POOL_DIVS.includes(div.id) ? poolClasses(all)[div.id] : classesOf(div, all.filter((x) => inDiv(x, div.id)));
   }
 
-  // 1·2학년: MIX_FROM(2026-12-30 오후 5:02) 전에 접수한 아이는 자기 학년 반에 그대로 두고,
+  // 1·2학년: MIX_FROM(2026-12-30 오후 5:02) 전에 접수한 아이는 저장된 반(없으면 자기 학년 반)에 그대로 두고,
   // 그 뒤에 접수한 아이는 학년과 상관없이 네 반 중 인원이 가장 적은 반에 넣어요 (한 반 7명까지 · 모두 차면 '미배정').
   const POOL_DIVS = ["E1", "E2"];
   const POOL_MAX = 7;
@@ -1468,7 +1468,7 @@
     const kids = all.filter((x) => POOL_DIVS.includes(x.grade));
     const plan = {}, slots = [];
     divs.forEach((d) => {
-      const c = plan[d.id] = classesOf(d, kids.filter((x) => (isNew(x) ? savedIn[x.no] : x.grade) === d.id));
+      const c = plan[d.id] = classesOf(d, kids.filter((x) => (savedIn[x.no] || (isNew(x) ? "" : x.grade)) === d.id));
       c.groups.forEach((g) => slots.push({ g, c, id: d.id }));
     });
     kids.filter((x) => isNew(x) && !savedIn[x.no]).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.no.localeCompare(b.no)).forEach((x) => {
