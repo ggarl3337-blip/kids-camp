@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>제57회 겨울키즈캠프 접수</title>
+<title>제56회 겨울키즈캠프 접수</title>
 <style>
   :root {
     --bg: #f6f7fb; --card: #fff; --line: #dfe3ec; --text: #1f2633; --muted: #667085;
@@ -293,8 +293,8 @@
   <section id="viewForm">
     <div class="card form-card m-card">
       <div class="m-banner">
-        <img src="images/winter-kids-camp.png" alt="제57회 겨울키즈캠프" width="256" height="147">
-        <h2 class="sr-only">제57회 겨울키즈캠프 참가 접수</h2>
+        <img src="images/winter-kids-camp-56.png" alt="제56회 겨울키즈캠프" width="256" height="147">
+        <h2 class="sr-only">제56회 겨울키즈캠프 참가 접수</h2>
       </div>
 
       <div class="camp-info">
@@ -828,7 +828,7 @@
     g.beginPath(); g.moveTo(W - STUB, 30); g.lineTo(W - STUB, H - 30); g.stroke(); g.setLineDash([]);
 
     // 머리띠
-    text("❄️ 제57회 겨울키즈캠프 접수완료 티켓", 40, 60, 34, "#fff", "bold", 560);
+    text("❄️ 제56회 겨울키즈캠프 접수완료 티켓", 40, 60, 34, "#fff", "bold", 560);
     text("CAMP TICKET", W - STUB - 30, 58, 22, "#d6e4ff", "bold", 220, "right");
     text("접수완료", W - STUB / 2, 60, 30, "#fff", "bold", STUB - 40, "center");
 
@@ -1744,7 +1744,7 @@
         const m = kids.filter(isBoy).length;
         classSheets.push({
           name: c.names[i],
-          title: "제57회 겨울키즈캠프 · " + c.names[i] + " (" + (kids.some((x) => !d.grades.includes(x.grade)) ? "1·2학년" : short.split(" ")[0]) + ")" + (teacherOf(c.names[i]) ? " · 담임 " + teacherOf(c.names[i]) + " 선생님" : "") + " — 총 " + kids.length + "명 (남 " + m + " · 여 " + (kids.length - m) + ")" +
+          title: "제56회 겨울키즈캠프 · " + c.names[i] + " (" + (kids.some((x) => !d.grades.includes(x.grade)) ? "1·2학년" : short.split(" ")[0]) + ")" + (teacherOf(c.names[i]) ? " · 담임 " + teacherOf(c.names[i]) + " 선생님" : "") + " — 총 " + kids.length + "명 (남 " + m + " · 여 " + (kids.length - m) + ")" +
             (c.saved ? "" : " · 미리보기(반 편성 저장 안 됨)") + " · " + today,
           head: ["번호", "이름", "성별", "학년", "나이", "교회", "지역", "참석 시작일", "귀가 방법", "부모님 연락처", "메모(약·알레르기·특이사항)", "접수번호"],
           widths: [6, 12, 6, 12, 6, 16, 7, 14, 22, 15, 34, 9],
@@ -1763,7 +1763,7 @@
     });
     const total = {
       name: "전체 명단",
-      title: "제57회 겨울키즈캠프 접수 명단 — 총 " + all.length + "명 · " + today,
+      title: "제56회 겨울키즈캠프 접수 명단 — 총 " + all.length + "명 · " + today,
       head: ["번호", "접수번호", "이름", "성별", "학년", "나이", "반", "담임 선생님", "지역", "교회", "참석 시작일", "귀가 방법", "부모님 연락처", "본인 연락처", "메모(약·알레르기·특이사항)", "접수일시"],
       widths: [6, 9, 12, 6, 12, 6, 24, 12, 7, 16, 14, 22, 15, 15, 34, 22],
       memoCol: 14, landscape: true,
