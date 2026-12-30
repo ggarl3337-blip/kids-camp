@@ -587,8 +587,8 @@
     { id: "K5", label: "5세 토끼반", cls: "토끼", grades: ["K5"], site: "거창" },
     { id: "K6", label: "6세 사자반", cls: "사자", grades: ["K6"], site: "거창" },
     { id: "K7", label: "7세 비둘기반", cls: "비둘기", grades: ["K7"], site: "거창" },
-    { id: "E1", label: "1학년 무지개반", cls: "무지개", grades: ["E1"], site: "거창" },
-    { id: "E2", label: "2학년 노아방주반", cls: "노아방주", grades: ["E2"], site: "거창" }
+    { id: "E1", label: "1학년 노아방주반", cls: "노아방주", grades: ["E1"], site: "거창" },
+    { id: "E2", label: "2학년 무지개반", cls: "무지개", grades: ["E2"], site: "거창" }
   ];
   let curDiv = "all";
 
@@ -1452,7 +1452,39 @@
 
   // 저장된 편성이 있으면 그대로 쓰고, 그 뒤에 접수한 아이만 알맞은 반에 더해요.
   function classesFor(div, all) {
-    const kids = all.filter((x) => inDiv(x, div.id));
+    return POOL_DIVS.includes(div.id) ? poolClasses(all)[div.id] : classesOf(div, all.filter((x) => inDiv(x, div.id)));
+  }
+
+  // 1·2학년: MIX_FROM(2026-12-30 오후 5:02) 전에 접수한 아이는 자기 학년 반에 그대로 두고,
+  // 그 뒤에 접수한 아이는 학년과 상관없이 네 반 중 인원이 가장 적은 반에 넣어요 (한 반 7명까지 · 모두 차면 '미배정').
+  const POOL_DIVS = ["E1", "E2"];
+  const POOL_MAX = 7;
+  const MIX_FROM = Date.parse("2026-12-30T17:02:00+09:00");
+  function poolClasses(all) {
+    const divs = DIVISIONS.filter((d) => POOL_DIVS.includes(d.id));
+    const savedIn = {}; // 접수번호 → 저장된 반이 있는 학년 묶음
+    divs.forEach((d) => ((loadCls()[d.id] || {}).groups || []).flat().forEach((no) => { if (!savedIn[no]) savedIn[no] = d.id; }));
+    const isNew = (x) => Date.parse(x.createdAt) >= MIX_FROM;
+    const kids = all.filter((x) => POOL_DIVS.includes(x.grade));
+    const plan = {}, slots = [];
+    divs.forEach((d) => {
+      const c = plan[d.id] = classesOf(d, kids.filter((x) => (isNew(x) ? savedIn[x.no] : x.grade) === d.id));
+      c.groups.forEach((g) => slots.push({ g, c, id: d.id }));
+    });
+    kids.filter((x) => isNew(x) && !savedIn[x.no]).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.no.localeCompare(b.no)).forEach((x) => {
+      const same = (t) => t.g.filter((no) => t.c.byNo[no].gender === x.gender).length;
+      const t = slots.filter((v) => v.g.length < POOL_MAX)
+        .sort((a, b) => a.g.length - b.g.length || same(a) - same(b) || (b.id === x.grade) - (a.id === x.grade))[0];
+      const c = t ? t.c : plan[x.grade];
+      c.kids.push(x); c.byNo[x.no] = x;
+      if (!t) { c.unplaced.push(x.no); return; }
+      t.g.push(x.no);
+      if (c.saved) c.added[x.no] = true;
+    });
+    return plan;
+  }
+
+  function classesOf(div, kids) {
     const byNo = {}; kids.forEach((x) => { byNo[x.no] = x; });
     const saved = loadCls()[div.id];
     const split = !!div.splitGender;
@@ -1500,6 +1532,8 @@
     return map;
   }
 
+  const noSeat = (d) => POOL_DIVS.includes(d.id) ? "네 반이 모두 " + POOL_MAX + "명씩 차서" : "반이 없어";
+
   function renderClasses(all) {
     const divs = DIVISIONS.filter((d) => d.grades && (curDiv === "all" || d.id === curDiv));
     $("adminList").innerHTML = divs.map((d) => {
@@ -1519,13 +1553,13 @@
           "<label>👧 여자 반 <input type='number' min='0' max='" + MAX_CLASSES + "' value='" + c.f + "' data-count-f='" + d.id + "'" + dis + "> 개</label>"
         : "<label>반 개수 <input type='number' min='1' max='" + MAX_CLASSES + "' value='" + c.groups.length + "' data-count='" + d.id + "'" + dis + "> 개</label>";
       const warn = c.unplaced.length
-        ? "<span style='color:var(--err);font-weight:bold'>· 반이 없어 배정되지 않은 아이 " + c.unplaced.length + "명 (" +
+        ? "<span style='color:var(--err);font-weight:bold'>· " + noSeat(d) + " 배정되지 않은 아이 " + c.unplaced.length + "명 (" +
           esc(c.unplaced.map((no) => c.byNo[no].childName + "·" + c.byNo[no].gender).join(", ")) + ")</span>"
         : "";
       const ctrl = "<div class='cls-ctrl'>" + countInputs + perClass + warn +
         (c.saved
           ? "<span class='cls-state saved'>✔ 반 편성 저장됨 (" + esc(new Date(c.savedAt).toLocaleString("ko-KR")) + ")</span>" +
-            (addedCnt ? "<span>· 저장 뒤 접수한 " + addedCnt + "명은 " + (c.split ? "같은 성별 반 중 인원이 적은 반" : "남녀·인원이 적은 반") + "에 자동 추가</span>" : "") +
+            (addedCnt ? "<span>· 저장 뒤 접수한 " + addedCnt + "명은 " + (c.split ? "같은 성별 반 중 인원이 적은 반" : POOL_DIVS.includes(d.id) ? "1·2학년 네 반 중 인원이 적은 반" : "남녀·인원이 적은 반") + "에 자동 추가</span>" : "") +
             (addedCnt ? "<button type='button' class='btn small' data-save='" + d.id + "'>추가된 아이까지 저장</button>" : "") +
             "<button type='button' class='btn small line' data-reset='" + d.id + "'>다시 나누기 (반 개수 바꾸기)</button>"
           : "<span class='cls-state draft'>미리보기 (아직 저장 안 됨 · 새로 접수하면 반이 바뀔 수 있어요)</span>" +
@@ -1539,13 +1573,14 @@
           "<span>" + (c.genders[i] ? "총 " + kids.length + "명" : "남 " + m + " · 여 " + (kids.length - m) + " · 총 " + kids.length + "명") + "</span></div>" +
           (kids.length ? "" : "<p class='hint' style='padding:10px 12px;margin:0'>아직 배정된 아이가 없어요.</p>") + "<ol>" +
           kids.map((x) => "<li" + (isFresh(x) ? " class='fresh'" : "") + "><span class='" + (isBoy(x) ? "g-m" : "g-f") + "'>" + esc(x.gender) + "</span> " +
-            esc(x.childName) + (uncheckedEdits(x).length ? "<span class='tag-edit' title='" + esc(historyTitle(x)) + "'>✏️</span>" : "") + " <small>(" + x.age + "세 · " + esc(x.church) + ")</small>" +
+            esc(x.childName) + (uncheckedEdits(x).length ? "<span class='tag-edit' title='" + esc(historyTitle(x)) + "'>✏️</span>" : "") + " <small>(" + (d.grades.includes(x.grade) ? "" : "<b>" + esc(GRADE_LABEL[x.grade]) + "</b> · ") + x.age + "세 · " + esc(x.church) + ")</small>" +
             (x.memo ? "<span class='tag-memo' title='" + esc(x.memo) + "'>⚠메모</span>" : "") +
             freshTag(x) + (c.added[x.no] ? "<span class='tag-new'>추가</span>" : "") + "</li>").join("") +
           "</ol></div>";
       }).join("");
       return "<div class='cls-div'>" + head + ctrl + "<div class='cls-grid'>" + cards + "</div></div>";
     }).join("") + "<p class='hint' style='margin-top:14px'>※ 학년마다 반 개수를 먼저 정하면 그 개수에 맞춰 나눠요. 모든 학년이 남녀를 고르게 섞고, 반이 여러 개면 토끼1반·토끼2반, 무지개1반·무지개2반처럼 차례로 번호를 붙여요. " +
+      "12월 30일 오후 5시 2분 뒤에 접수한 1·2학년은 학년과 상관없이 네 반(노아방주·무지개) 중 인원이 적은 반에 한 반 7명까지 넣어요. " +
       "같은 교회·같은 나이 아이들은 여러 반에 고르게 퍼지게 나눠요. ⚠메모에 마우스를 올리면 내용이 보여요.</p>";
 
     $("adminList").querySelectorAll("input[data-count]").forEach((inp) =>
@@ -1565,7 +1600,7 @@
       b.addEventListener("click", async () => {
         const d = DIVISIONS.find((v) => v.id === b.dataset.save);
         const c = classesFor(d, loadEntries());
-        if (c.unplaced.length && !confirm("반이 없어 배정되지 않은 아이가 " + c.unplaced.length + "명 있어요. 그래도 저장할까요?")) return;
+        if (c.unplaced.length && !confirm(noSeat(d) + " 배정되지 않은 아이가 " + c.unplaced.length + "명 있어요. 그래도 저장할까요?")) return;
         b.disabled = true;
         const r = await api("PUT", "/api/admin/classes", { division: d.id, data: { groups: c.groups, genders: c.genders } });
         if (!r.ok) { b.disabled = false; alert("반 편성을 저장하지 못했어요. " + apiMsg(r, "")); return; }
@@ -1709,7 +1744,7 @@
         const m = kids.filter(isBoy).length;
         classSheets.push({
           name: c.names[i],
-          title: "제57회 겨울키즈캠프 · " + c.names[i] + " (" + short.split(" ")[0] + ")" + (teacherOf(c.names[i]) ? " · 담임 " + teacherOf(c.names[i]) + " 선생님" : "") + " — 총 " + kids.length + "명 (남 " + m + " · 여 " + (kids.length - m) + ")" +
+          title: "제57회 겨울키즈캠프 · " + c.names[i] + " (" + (kids.some((x) => !d.grades.includes(x.grade)) ? "1·2학년" : short.split(" ")[0]) + ")" + (teacherOf(c.names[i]) ? " · 담임 " + teacherOf(c.names[i]) + " 선생님" : "") + " — 총 " + kids.length + "명 (남 " + m + " · 여 " + (kids.length - m) + ")" +
             (c.saved ? "" : " · 미리보기(반 편성 저장 안 됨)") + " · " + today,
           head: ["번호", "이름", "성별", "학년", "나이", "교회", "지역", "참석 시작일", "귀가 방법", "부모님 연락처", "메모(약·알레르기·특이사항)", "접수번호"],
           widths: [6, 12, 6, 12, 6, 16, 7, 14, 22, 15, 34, 9],
@@ -1720,7 +1755,7 @@
       if (c.unplaced.length) {
         const kids = c.unplaced.map((no) => c.byNo[no]);
         classSheets.push({
-          name: d.cls + " 미배정", title: short + " · 반이 없어 배정되지 않은 아이 " + kids.length + "명",
+          name: d.cls + " 미배정", title: short + " · " + noSeat(d) + " 배정되지 않은 아이 " + kids.length + "명",
           head: ["번호", "이름", "성별", "학년", "나이", "교회", "부모님 연락처", "접수번호"], widths: [6, 12, 6, 12, 6, 16, 15, 9],
           fresh: kids.map(isFresh), rows: kids.map((x, n) => [n + 1, x.childName, x.gender, GRADE_LABEL[x.grade] || x.grade, x.age, x.church, x.parentPhone, x.no])
         });
